@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 import { encryptToken, decryptToken } from "./hackatimeTokenEncryption.js";
 import fs from "fs";
 import { getApis } from "./allApiRequirements.js";
+import { createBigGoal } from "./createBigGoal.js";
 import "dotenv/config";
 console.log("Starting server...");
 const currentServer = process.env.CURRENT_SERVER;
@@ -89,10 +90,8 @@ let hackaMeterData = {};
 if (currentServer == "NA") {
   hackaMeterData = JSON.parse(fs.readFileSync("./hkmData.json", "utf8"));
   setInterval(() => {
-    fs.writeFileSync(
-      "./hkmData.json",
-      JSON.stringify(hackaMeterData, null, 2),
-    );
+    fs.writeFileSync("./hkmData.json", JSON.stringify(hackaMeterData, null, 2));
+    hackaMeterData = JSON.parse(fs.readFileSync("./hkmData.json", "utf8"));
   }, 60000);
 } else if (currentServer == "EU") {
   NAServer.on("update_hackameter_data", (msg) => {
@@ -194,7 +193,7 @@ server.on("connection", (socket) => {
               hackaMeterData[userId] = {
                 joinedAt: Date.now(),
                 points: 0,
-                bigGoals: {},
+                bigGoal: {},
               };
             }
           } else {
@@ -320,6 +319,9 @@ server.on("connection", (socket) => {
                           hackatimeToken: encryptToken(accessToken),
                           timestamp: Date.now(),
                         });
+                        NAServer.emit("hackameter_data_request", {
+                          userId: userId,
+                        });
                       }
                       getWakatimeApiKey();
                     }
@@ -383,13 +385,8 @@ server.on("connection", (socket) => {
           slackId: slackId,
           wakatimeApiKey: wakatimeApiKey,
         };
-        if (
-          apisFetchedLastHalfMinute[userId] == undefined ||
-          apisFetchedLastHalfMinute[userId] == null
-        ) {
-          apisFetchedLastHalfMinute[userId] = {};
-          apisFetchedLastHalfMinute[userId][msg.apiName] = null;
-        }
+      apisFetchedLastHalfMinute[userId] ??= {};
+apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
         // rate limit api
         if (
           (apisFetchedLastHalfMinute[userId][msg.apiName] != undefined &&
@@ -401,40 +398,56 @@ server.on("connection", (socket) => {
           !apisFetchedLastHalfMinute[userId][msg.apiName]
         ) {
           getApis(clientInfo, msg.apiName).then((result) => {
-            if (result.status === "success") {
-              apisFetchedLastHalfMinute[userId][msg.apiName] = {
-                apiFetchedAt: Date.now(),
-                data: result.data,
-              };
+            if (result) {
+              if (result.status === "success") {
+                apisFetchedLastHalfMinute[userId][msg.apiName] = {
+                  apiFetchedAt: Date.now(),
+                  data: result.data,
+                };
 
-              socket.emit("api_response" + msg.id, {
-                success: true,
-                data: result.data,
-              });
-            } else if (result.status === "error") {
+                socket.emit("api_response" + msg.id, {
+                  success: true,
+                  data: result.data,
+                });
+              } else if (result.status === "error") {
+                console.error(
+                  "API request",
+                  msg.apiName,
+                  " failed for user:",
+                  userId,
+                  "Error:",
+                  result.error,
+                  "Details:",
+                  result.details,
+                );
+                socket.emit("api_response" + msg.id, {
+                  success: false,
+                  error: result.error,
+                  details: result.details,
+                });
+              }
+            } else {
               console.error(
                 "API request",
                 msg.apiName,
                 " failed for user:",
                 userId,
-                "Error:",
-                result.error,
-                "Details:",
-                result.details,
+                "Error: No result returned from getApis function.",
               );
               socket.emit("api_response" + msg.id, {
                 success: false,
-                error: result.error,
-                details: result.details,
+                error: "No result returned from getApis function.",
               });
             }
           });
         } else {
+          if (apisFetchedLastHalfMinute[userId][msg.apiName]) {
           socket.emit("api_response" + msg.id, {
             success: true,
             data: apisFetchedLastHalfMinute[userId][msg.apiName].data,
           });
         }
+      }
 
         // hcm data
       } else {
@@ -450,6 +463,10 @@ server.on("connection", (socket) => {
         });
       }
     }
+  });
+
+  socket.on("createBigGoal", (data) => {
+    createBigGoal(data, socket, userId);
   });
 
   socket.on("ping", () => {
@@ -494,14 +511,15 @@ if (currentServer == "NA") {
           hackaMeterData[userId] = {
             joinedAt: Date.now(),
             points: 0,
-            bigGoals: {},
+            bigGoal: {},
           };
+          recieveEUServer.to(socket.id).emit("update_hackameter_data", {
+            success: true,
+            data: hackaMeterData[userId],
+            id: msg.socketId,
+            userId: userId,
+          });
         }
-        console.error("No hackameter data found for user:", userId);
-        recieveEUServer.to(socket.id).emit("update_hackameter_data", {
-          success: false,
-          error: "No hackameter data found for the user",
-        });
       }
     });
     socket.on("check_login_token", (msg) => {
@@ -562,3 +580,5 @@ if (currentServer == "NA") {
 }
 
 server.listen(3068);
+
+export { hackaMeterData, currentServer };

@@ -13,26 +13,7 @@
   import { connected } from "./initiateSocket.svelte";
   import BigGoals from "./biggoals.svelte";
   import Settings from "./settings.svelte";
-  const Dashboards = {
-    overview: Dashboard,
-
-    achievements: Achievements,
-    bigGoals: BigGoals,
-    settings: Settings,
-  };
-
-  export const dashboardCurrentlyShown = $state({ data: "overview" });
-  let currentDashboard = $state("overview");
-  let DashboardToRender = $derived(Dashboards[currentDashboard]);
-
-  function changeDashboard(page) {
-    if (Dashboards[page]) {
-      console.log("Changing dashboard to:", page);
-      currentDashboard = page;
-      dashboardCurrentlyShown.data = page;
-      menuClicked = false;
-    }
-  }
+  
 
   export const authenticated = $state({ value: false });
   export const hackatimeData = $state({
@@ -129,6 +110,40 @@
     });
   }
 
+
+  const Dashboards = {
+    overview: Dashboard,
+
+    achievements: Achievements,
+    bigGoals: BigGoals,
+    settings: Settings,
+  };
+export const popupCurrentlyShown = $state({ data: false });
+const Popups = {
+    newBigGoals: NewBigGoals,
+  };
+  export const dashboardCurrentlyShown = $state({ data: "overview" });
+  let currentDashboard = $state("overview");
+  let currentPopup = $state(false);
+  let DashboardToRender = $derived(Dashboards[currentDashboard]);
+  let PopupToRender = $derived(Popups[popupCurrentlyShown.data]);
+  function changeDashboard(page) {
+    if (Dashboards[page]) {
+      console.log("Changing dashboard to:", page);
+      currentDashboard = page;
+      dashboardCurrentlyShown.data = page;
+      menuClicked = false;
+    }
+  }
+  function changePopup(popup) {
+    if (popupCurrentlyShown.data === popup) {
+      popupCurrentlyShown.data = false;
+      currentPopup = false;
+    } else {
+      popupCurrentlyShown.data = popup;
+      currentPopup = popup;
+    }
+  }
   // responsive stuff
 </script>
 
@@ -140,14 +155,15 @@
 >
   <strong>Server has failed to connect. Notes: {socket}</strong>
 </dialog>
+<span animation:fade hidden={!popupCurrentlyShown.data} id="popup-container" style="overflow-x:none;">
 <article class="secondary" id="popups">
-<button style="--pico-primary-background: oklch(0.55 0.2 25); --pico-primary-border: oklch(0.55 0.2 25); --pico-primary-hover-background: oklch(0.48 0.2 25); --pico-primary-hover-border: oklch(0.48 0.2 25);" id="closeButton">×</button>
+<button style="--pico-primary-background: oklch(0.55 0.2 25); --pico-primary-border: oklch(0.55 0.2 25); --pico-primary-hover-background: oklch(0.48 0.2 25); --pico-primary-hover-border: oklch(0.48 0.2 25);"id="closeButton" onclick={() => { popupCurrentlyShown.data = false; changePopup(false) }}>×</button>
   <span>
-    <NewBigGoals />
+    <PopupToRender bind:changePopup bind:currentPopup />
   </span>
 </article>
-  <div id="backdrop"></div>
-
+  <div id="backdrop" aria-role="button" tabindex="0" onclick = {() => { popupCurrentlyShown.data = false; changePopup(false) }}></div>
+</span>
 <div id="portal-container">
   <header style="padding: 0.5rem;" id="top">
     <Header bind:menuClicked />
@@ -156,7 +172,7 @@
     <Sidebar bind:changeDashboard bind:currentDashboard />
   </aside>
   <main>
-    <DashboardToRender />
+    <DashboardToRender bind:changePopup bind:currentPopup />
   </main>
 </div>
 <ApiRequests />

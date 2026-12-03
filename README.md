@@ -1,6 +1,16 @@
 # HackaMeter
-HackaMeter is a HackaTime extension which mainly focuses on extra stats, more info, and optional journalling. This is going to be THE custom HackaTime dashboard.
+HackaMeter is a HackaTime extension which mainly focuses on extra stats, more info, and optional journaling. This is going to be THE custom HackaTime dashboard.
 
+> **WARNING!** HACKATIME IS NOT COMPLETE!!!!!
+## Features:
+- [x] Simple Overview
+- [x] Big Goals
+- [ ] Leaderboard
+- [ ] XP System
+- [ ] Daily Quests
+- [ ] Friends
+- [ ] Friend Leaderboards
+- [ ] Native Mobile Apps
 
 
 ## nerd stuff
@@ -27,13 +37,37 @@ cd Hackameter
 ``` bash
 npm install
 ```
+> ### Important info regarding package.json in ```backend``` folder
+> That package.json is **ONLY** intended for use **IF** you are intending to host the backend by itself. If you **DO NOT** own the **OFFICIAL HACKAMETER SERVERS** which is anyone not @blxcode (@blxm) then **PLEASE IGNORE** that package.json.
 
+> ### Important backend files not in source
+> Wait! before you continue, there are lots of backend files not in source. Make sure you make them in the ```backend``` folder **BEFORE** you run ```
+npm run dev```
+The files are:
+> - .env
+> - tokens.json
+> - hkmData.json
+>
+> #### What do you put in those files???
+>
+> ##### For .env:
+> ``` env
+>HACKATIME_SECRET = <YOUR HACKATIME SECRET>
+>HACKATIME_UID = <YOUR HACKATIME UID>
+>CURRENT_SERVER = NA
+>```
+>> Why make ```CURRENT_SERVER``` NA?? Because the NA server for the **HackaMeter** is the **MAIN** server. The EU server, meanwhile is only used so that api calls to HackaTime will be faster.
+>  ##### For the JSON files:
+> Put
+>```json
+>{}
+>```
 ### step 4: run the classic command:
 ``` bash
 npm run dev
 ```
 ### step 5: open your browser and go to
-``` bash
+``` 
  http://localhost:5173 
  ```
 

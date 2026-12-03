@@ -1,3 +1,4 @@
+import { hackaMeterData } from "./index.js";
 const today = new Date();
 const todayString = today.toISOString().split("T")[0];
 const sevenDaysAgo = new Date(today);
@@ -45,7 +46,6 @@ export async function getApis(clientInfo, apiName) {
   ) {
     if (apiName) {
       async function fetchApiData(apiUrl) {
-        console.log("attempting to fetch API data from:", apiUrl);
         const realApiUrl = apiUrl
           .replace("{USER_ID}", clientInfo.userId)
           .replace("{WAKATIME_API_KEY}", clientInfo.wakatimeApiKey)
@@ -59,11 +59,14 @@ export async function getApis(clientInfo, apiName) {
 
         if (stupidOutlierLists[apiUrl]) {
           if (stupidOutlierLists[apiUrl].authorization) {
-            authorizationHeader = stupidOutlierLists[apiUrl].authorization.replace("{YOUR_SECRET_TOKEN}", clientInfo.accessToken)
-             
+            authorizationHeader = stupidOutlierLists[
+              apiUrl
+            ].authorization.replace(
+              "{YOUR_SECRET_TOKEN}",
+              clientInfo.accessToken,
+            );
           }
         }
-        console.log("realApiUrl:", realApiUrl,authorizationHeader);
         return fetch("https://hackatime.hackclub.com/" + realApiUrl, {
           headers: {
             Authorization: authorizationHeader,
@@ -76,7 +79,6 @@ export async function getApis(clientInfo, apiName) {
             return response.json();
           })
           .then((data) => {
-            console.log("Fetched API data from:", apiUrl);
             return { status: "success", data: data };
           })
           .catch((error) => {
@@ -99,8 +101,201 @@ export async function getApis(clientInfo, apiName) {
           };
         }
       }
-      for(let i = 3; i < apiUrls[apiName].length; i++) {
-      delete apiDataFetched["api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}"].projects[i]
+
+      if (apiName == "dashboard") {
+        // also send hackameter data
+        apiDataFetched["hackameter_data"] = hackaMeterData[
+          clientInfo.userId
+        ] || {
+          joinedAt: new Date().toISOString(),
+
+          points: 0,
+          bigGoal: {},
+        };
+
+        if (hackaMeterData[clientInfo.userId]) {
+          apiDataFetched["hackameter_data"] = hackaMeterData[clientInfo.userId];
+          if (hackaMeterData[clientInfo.userId].bigGoal["name"] != "") {
+            // assume that user has big goal
+            console.log(
+              "User has big goal set:",
+              hackaMeterData[clientInfo.userId].bigGoal,
+            );
+            // get hackaMeterProjects
+            async function getHackaMeterGoalAllProjects() {
+              return fetch(
+                hackaMeterData[clientInfo.userId].bigGoal["projects"] == "𝓪𝔩𝓵"
+                  ? `https://hackatime.hackclub.com/api/v1/users/my/stats?start_date=${hackaMeterData[clientInfo.userId].bigGoal["dateCreated"]}&end_date=${hackaMeterData[clientInfo.userId].bigGoal["date"]}&total_seconds=true`
+                  : `https://hackatime.hackclub.com/api/v1/authenticated/projects?include_archived=false&projects=${hackaMeterData[clientInfo.userId].bigGoal["projects"].join(",")}&since=${hackaMeterData[clientInfo.userId].bigGoal["dateCreated"]}&until=${hackaMeterData[clientInfo.userId].bigGoal["date"]}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${clientInfo.accessToken}`,
+                  },
+                },
+              )
+                .then((response) => {
+                  if (!response.ok) {
+                    console.error(`HTTP error! status: ${response.status}`);
+                  }
+                  return response.json();
+                })
+                .then((data) => {
+                  console.log("Data:", data);
+                  return { status: "success", data: data };
+                })
+                .catch((error) => {
+                  console.error("Error fetching API data:", error);
+                  return {
+                    status: "error",
+                    error: "Failed to fetch API data.",
+                    details: error.message,
+                  };
+                });
+            }
+            const today = new Date();
+            const todayString = today.toISOString().split("T")[0];
+            const tmrw = new Date(today);
+            tmrw.setDate(today.getDate() + 1);
+            const tmrwString = tmrw.toISOString().split("T")[0];
+            async function getHackaMeterGoalALLProjectsToday() {
+              return fetch(
+                hackaMeterData[clientInfo.userId].bigGoal["projects"] == "𝓪𝔩𝓵"
+                  ? `https://hackatime.hackclub.com/api/v1/users/my/stats?start_date=${todayString}&end_date=${tmrwString}&total_seconds=true`
+                  : `https://hackatime.hackclub.com/api/v1/authenticated/projects?include_archived=false&projects=${hackaMeterData[clientInfo.userId].bigGoal["projects"].join(",")}&since=${todayString}&until=${tmrwString}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${clientInfo.accessToken}`,
+                  },
+                },
+              )
+                .then((response) => {
+                  if (!response.ok) {
+                    console.error(`HTTP error! status: ${response.status}`);
+                  }
+                  return response.json();
+                })
+                .then((data) => {
+                  console.log("Data:", data);
+                  return { status: "success", data: data };
+                })
+                .catch((error) => {
+                  console.error("Error fetching API data:", error);
+                  return {
+                    status: "error",
+                    error: "Failed to fetch API data.",
+                    details: error.message,
+                  };
+                });
+            }
+
+
+            // get hackaMeterGoalHours TOTAL
+            const hackaMeterGoalAllProjects =
+              await getHackaMeterGoalAllProjects();
+            let hackaMeterGoalTotalHours = 0;
+            console.log(
+              "hackaMeterGoalAllProjects:",
+              hackaMeterGoalAllProjects,
+            );
+            if (hackaMeterGoalAllProjects.status == "success") {
+              if (hackaMeterGoalAllProjects.data["projects"] === undefined) {
+                if (hackaMeterGoalAllProjects.data["total_seconds"]) {
+                  hackaMeterGoalTotalHours =
+                    hackaMeterGoalAllProjects.data["total_seconds"] / 3600;
+                }
+              } else {
+                if (hackaMeterGoalAllProjects.data.projects.length === 0) {
+                  console.log("No projects found for the big goal.");
+                } else {
+                  for (const project of hackaMeterGoalAllProjects.data
+                    .projects) {
+                    hackaMeterGoalTotalHours += project.total_seconds / 3600;
+                  }
+                }
+              }
+              // check if big goal is expired
+              const bigGoalDeadline = new Date(
+                hackaMeterData[clientInfo.userId].bigGoal["date"],
+              );
+              const currentDate = new Date();
+              if (bigGoalDeadline < currentDate) {
+                // big goal is expired, reset it
+                apiDataFetched["hackameter_data"].bigGoal.expired = "true";
+              } else {
+                apiDataFetched["hackameter_data"].bigGoal.expired = "false";
+                apiDataFetched["hackameter_data"].bigGoal.status = "active";
+              }
+
+              //check if big goal is completed
+
+              if (
+                hackaMeterGoalTotalHours >=
+                hackaMeterData[clientInfo.userId].bigGoal["amount"]
+              ) {
+                apiDataFetched["hackameter_data"].bigGoal.status = "completed";
+              }
+            }
+
+
+            // get today hours
+
+            const hackaMeterGoalAllProjectsToday =
+              await getHackaMeterGoalALLProjectsToday();
+            let hackaMeterGoalTodayHours = 0;
+            console.log(
+              "hackaMeterGoalAllProjectsToday:",
+              hackaMeterGoalAllProjectsToday,
+            );
+            if (hackaMeterGoalAllProjectsToday.status == "success") {
+              if (
+                hackaMeterGoalAllProjectsToday.data["projects"] === undefined
+              ) {
+                if (hackaMeterGoalAllProjectsToday.data["total_seconds"]) {
+                  hackaMeterGoalTodayHours =
+                    hackaMeterGoalAllProjectsToday.data["total_seconds"] / 3600;
+                }
+              } else {
+                if (
+                  hackaMeterGoalAllProjectsToday.data.projects.length === 0
+                ) {
+                  console.log("No projects found for today.");
+                } else {
+                  for (const project of hackaMeterGoalAllProjectsToday.data
+                    .projects) {
+                    hackaMeterGoalTodayHours += project.total_seconds / 3600;
+                  }
+                }
+              }
+              apiDataFetched["hackameter_data"].bigGoal.todayHours =
+                hackaMeterGoalTodayHours.toFixed(1);
+              console.log(
+                "hackaMeterGoalTodayHours:",
+                hackaMeterGoalTodayHours,
+                "for user:",
+                clientInfo.userId,
+              );
+            } else {
+              console.log(
+                "Failed to fetch today's hours for the big goal.",
+                hackaMeterGoalAllProjectsToday.error,
+              );
+            }
+
+
+
+
+            apiDataFetched["hackameter_data"].bigGoal.totalHours =
+              hackaMeterGoalTotalHours.toFixed(1);
+              console.log(
+                "hackaMeterGoalTotalHours:",
+                hackaMeterGoalTotalHours,
+                "for user:",
+                clientInfo.userId,
+              );
+          } else {
+            console.log("User has no big goal set.");
+          }
+        }
       }
       return {
         status: "success",

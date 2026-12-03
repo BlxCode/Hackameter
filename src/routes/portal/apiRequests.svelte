@@ -15,6 +15,7 @@
 
     if (data.success) {
       setTimeout( ()=>{
+       
       apiRequest("dashboard").then((apiId) => {
         console.log("API request sent with ID:", apiId);
         if (apiId) {
@@ -106,6 +107,34 @@
               hackatimeData.data[apiId][
                 "api/v1/authenticated/hours?start_date={twentyOneDaysAgoString}&end_date={fourteenDaysAgoString}"
               ].total_seconds;
+              hackatimeData["customData"] =
+              hackatimeData.data[apiId]["hackameter_data"] || {
+                joinedAt: new Date().now(),
+                points: 0,
+                bigGoal: {},
+              };
+
+
+              hackatimeData.simpleData["last3WeeksAverage"] =
+              (hackatimeData.simpleData["last7DaysTotal"] +
+                hackatimeData.simpleData["lastWeekHours"] +
+                hackatimeData.simpleData["twoWeeksAgoHours"]) /
+              3;
+              // get simple projects all eeee
+
+              for(const project of hackatimeData.data[apiId]["api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}"].projects) {
+                if(!hackatimeData.simpleData["projects"]) {
+                  hackatimeData.simpleData["projects"] = [];
+                }
+                hackatimeData.simpleData["projects"].push({
+                  name: project.name,
+                  total_seconds: project.total_seconds,
+                });
+              }
+
+
+              // get big goal status
+           
 
             // get trend
 
