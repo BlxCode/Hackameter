@@ -1,7 +1,7 @@
 # HackaMeter
 HackaMeter is a HackaTime extension which mainly focuses on extra stats, more info, and optional journaling. This is going to be THE custom HackaTime dashboard.
 
-> **WARNING!** HACKATIME IS NOT COMPLETE!!!!!
+> **WARNING!** HACKAMETER IS NOT COMPLETE!!!!!
 ## Features:
 - [x] Simple Overview
 - [x] Big Goals

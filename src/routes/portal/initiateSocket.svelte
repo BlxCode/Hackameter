@@ -31,9 +31,8 @@ const continent = browser ? getContinent() : null;
 
   const url = dev
     ? "http://localhost:3068"
-    : continent === "NA"
-      ? "https://test-api.blxm.me"
-      : "https://nest-api.blxm.me";
+    :  "https://test-api.blxm.me"
+    
   export const socket = io(url, {
     path: "/hackameter",
     autoConnect: true,

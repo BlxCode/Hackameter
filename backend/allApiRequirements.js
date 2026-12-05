@@ -1,4 +1,4 @@
-import { hackaMeterData } from "./index.js";
+import { hackaMeterData, currentServer } from "./index.js";
 const today = new Date();
 const todayString = today.toISOString().split("T")[0];
 const sevenDaysAgo = new Date(today);
@@ -44,6 +44,14 @@ export async function getApis(clientInfo, apiName) {
     clientInfo.userId !== "undefined" &&
     clientInfo.userId !== null
   ) {
+
+
+
+
+
+
+
+
     if (apiName) {
       async function fetchApiData(apiUrl) {
         const realApiUrl = apiUrl
@@ -114,8 +122,10 @@ export async function getApis(clientInfo, apiName) {
         };
 
         if (hackaMeterData[clientInfo.userId]) {
+
           apiDataFetched["hackameter_data"] = hackaMeterData[clientInfo.userId];
-          if (hackaMeterData[clientInfo.userId].bigGoal["name"] != "") {
+          if( hackaMeterData[clientInfo.userId].bigGoal) {
+          if (hackaMeterData[clientInfo.userId].bigGoal.name != "" && hackaMeterData[clientInfo.userId].bigGoal.name != null && hackaMeterData[clientInfo.userId].bigGoal.projects !== undefined) {
             // assume that user has big goal
             console.log(
               "User has big goal set:",
@@ -296,8 +306,13 @@ export async function getApis(clientInfo, apiName) {
             console.log("User has no big goal set.");
           }
         }
+
+
+         
+        } 
       }
-      return {
+ 
+     return {
         status: "success",
         data: apiDataFetched,
       };

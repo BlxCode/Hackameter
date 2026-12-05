@@ -47,27 +47,6 @@ if (currentServer == "NA") {
       ],
     },
   });
-} else if (currentServer == "EU") {
-  NAServer = io("https://test-api.blxm.me", {
-    path: "/nonNAServer",
-    autoConnect: true,
-    auth: {
-      secret: serverToServerSecret,
-    },
-    transports: ["websocket"],
-  });
-
-  NAServer.on("connect", () => {
-    console.log("Connected to NA server!", NAServer.id);
-  });
-
-  NAServer.on("connect_error", (error) => {
-    console.error("Failed to connect to NA server:", error.message);
-  });
-
-  NAServer.on("disconnect", (reason) => {
-    console.log("Disconnected from NA server:", reason);
-  });
 }
 let apisFetchedLastHalfMinute = {};
 
@@ -93,18 +72,6 @@ if (currentServer == "NA") {
     fs.writeFileSync("./hkmData.json", JSON.stringify(hackaMeterData, null, 2));
     hackaMeterData = JSON.parse(fs.readFileSync("./hkmData.json", "utf8"));
   }, 60000);
-} else if (currentServer == "EU") {
-  NAServer.on("update_hackameter_data", (msg) => {
-    if (msg.success) {
-      const { userId, data } = msg;
-      hackaMeterData[userId] = data;
-    } else {
-      console.error(
-        "Failed to update hackameter data from NA server:",
-        msg.error,
-      );
-    }
-  });
 }
 server.on("connection", (socket) => {
   let accessToken = null;
@@ -204,33 +171,6 @@ server.on("connection", (socket) => {
             });
             return;
           }
-        } else if (currentServer == "EU") {
-          console.log("Sending login token to NA server for validation...");
-          NAServer.emit("check_login_token", {
-            loginToken: msg.loginToken,
-            socketId: socket.id,
-          });
-          NAServer.once("login_token_response" + socket.id, (response) => {
-            console.log("Received response from NA server:");
-            if (response.success) {
-              if (response.id == socket.id) {
-                accessToken = decryptToken(response.hackatimeToken);
-                userId = response.userId;
-                console.log(
-                  "Successfully authenticated with Login Token. Redirecting to portal...",
-                );
-                getWakatimeApiKey();
-                NAServer.emit("hackameter_data_request", { userId: userId });
-              }
-            } else {
-              console.error("Invalid login token provided. ");
-              socket.emit("auth_response", {
-                error: "Invalid login token",
-                success: false,
-              });
-              return;
-            }
-          });
         }
       } else {
         console.error("Failed to decrypt the login token.");
@@ -312,16 +252,6 @@ server.on("connection", (socket) => {
                           "tokens.json",
                           JSON.stringify(hackatimeTokens, null, 2),
                         );
-                      } else if (currentServer == "EU") {
-                        NAServer.emit("update_tokens", {
-                          userId: userId,
-                          loginToken: loginToken,
-                          hackatimeToken: encryptToken(accessToken),
-                          timestamp: Date.now(),
-                        });
-                        NAServer.emit("hackameter_data_request", {
-                          userId: userId,
-                        });
                       }
                       getWakatimeApiKey();
                     }
@@ -385,8 +315,8 @@ server.on("connection", (socket) => {
           slackId: slackId,
           wakatimeApiKey: wakatimeApiKey,
         };
-      apisFetchedLastHalfMinute[userId] ??= {};
-apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
+        apisFetchedLastHalfMinute[userId] ??= {};
+        apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
         // rate limit api
         if (
           (apisFetchedLastHalfMinute[userId][msg.apiName] != undefined &&
@@ -442,12 +372,12 @@ apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
           });
         } else {
           if (apisFetchedLastHalfMinute[userId][msg.apiName]) {
-          socket.emit("api_response" + msg.id, {
-            success: true,
-            data: apisFetchedLastHalfMinute[userId][msg.apiName].data,
-          });
+            socket.emit("api_response" + msg.id, {
+              success: true,
+              data: apisFetchedLastHalfMinute[userId][msg.apiName].data,
+            });
+          }
         }
-      }
 
         // hcm data
       } else {
@@ -484,100 +414,6 @@ apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
     }, 120000);
   });
 });
-
-if (currentServer == "NA") {
-  recieveEUServer.on("connection", (socket) => {
-    console.log("EU server connected:", socket.id);
-    if (socket.handshake.auth.secret !== serverToServerSecret) {
-      console.error("Invalid secret from EU server. Disconnecting...");
-      socket.disconnect();
-      return;
-    }
-    socket.on("hackameter_data_request", (msg) => {
-      const { userId } = msg;
-      if (hackaMeterData[userId]) {
-        console.log(
-          "Sending hackameter data response to EU server for user:",
-          userId,
-        );
-        recieveEUServer.to(socket.id).emit("update_hackameter_data", {
-          success: true,
-          data: hackaMeterData[userId],
-          id: msg.socketId,
-          userId: userId,
-        });
-      } else {
-        if (!hackaMeterData[userId]) {
-          hackaMeterData[userId] = {
-            joinedAt: Date.now(),
-            points: 0,
-            bigGoal: {},
-          };
-          recieveEUServer.to(socket.id).emit("update_hackameter_data", {
-            success: true,
-            data: hackaMeterData[userId],
-            id: msg.socketId,
-            userId: userId,
-          });
-        }
-      }
-    });
-    socket.on("check_login_token", (msg) => {
-      const { loginToken } = msg;
-      const decryptedToken = decryptToken(loginToken);
-      if (decryptedToken) {
-        const [userIdFromToken, emailFromToken] = decryptedToken.split(":");
-        if (hackatimeTokens[userIdFromToken]) {
-          const hackatimeToken =
-            hackatimeTokens[userIdFromToken].hackatimeToken;
-          console.log(
-            "Sending userid response to EU server for user:",
-            userIdFromToken,
-          );
-          recieveEUServer
-            .to(socket.id)
-            .emit("login_token_response" + msg.socketId, {
-              success: true,
-              hackatimeToken: hackatimeToken,
-              id: msg.socketId,
-              userId: userIdFromToken,
-            });
-        } else {
-          console.error("invalid login token from eu server");
-          recieveEUServer
-            .to(socket.id)
-            .emit("login_token_response" + msg.socketId, {
-              success: false,
-              error: "Invalid login token",
-            });
-        }
-      } else {
-        recieveEUServer
-          .to(socket.id)
-          .emit("login_token_response" + msg.socketId, {
-            success: false,
-            error: "Failed to decrypt the login token",
-          });
-        console.error(
-          "Failed to decrypt the login token from EU server.",
-          loginToken,
-        );
-      }
-    });
-
-    socket.on("update_tokens", (msg) => {
-      const { userId, loginToken, hackatimeToken, timestamp } = msg;
-      hackatimeTokens[userId] = {
-        userId,
-        loginToken,
-        hackatimeToken,
-        timestamp,
-      };
-      fs.writeFileSync("tokens.json", JSON.stringify(hackatimeTokens, null, 2));
-    });
-  });
-  recieveEUServer.listen(3067);
-}
 
 server.listen(3068);
 

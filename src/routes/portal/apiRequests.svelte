@@ -21,7 +21,7 @@
         if (apiId) {
           if (hackatimeData.apiRequests[apiId].success) {
             apisFetched.dashboard = true;
-            dev ? console.log("toltal time:", hackatimeData.data[apiId]) : null;
+          console.log("toltal time:", hackatimeData.data[apiId]);
             hackatimeData.simpleData["totalTime"] =
               hackatimeData.data[apiId][
                 "api/v1/users/{USER_ID}/stats?start_date=&end_date=&limit=1&features=&boundary_aware=true&total_seconds=false&no_ai_coding=false&test_param=false"
