@@ -4,17 +4,21 @@ HackaMeter is a HackaTime extension which mainly focuses on extra stats, more in
 > **WARNING!** HACKAMETER IS NOT COMPLETE!!!!!
 ## Features:
 - [x] Simple Overview
-- [x] Big Goals
-- [ ] Leaderboard
-- [ ] XP System
-- [ ] Daily Quests
+- [x] Big Goals [issue](https://github.com/BlxCode/Hackameter/issues/1)
+- [-] Leaderboard [issue](https://github.com/BlxCode/Hackameter/issues/2)
+- [ ] XP System [issue](https://github.com/BlxCode/Hackameter/issues/3)
+- [ ] Daily Quests [issue](https://github.com/BlxCode/Hackameter/issues/4)
+- [ ] Settings Page
+- [ ] Achievements (Badges)
+- [ ] Char customization shop
+- [ ] Pets
 - [ ] Friends
 - [ ] Friend Leaderboards
 - [ ] Native Mobile Apps
 
 
 ## nerd stuff
-HackaMeter is truly not a HackaTime extension, but actually is simply a custom dashboard using HackaTime's api to gather information. Information gathering is key to a good dashboard. It uses sveltekit, and nodejs as it's tech stack. A little bit weird one may say, and you'd be right! For the backend, there are two servers, one in Canada, the other one in Finland. The one in Finland is from https://hackclub.app, a great place to host your own servers!
+HackaMeter is truly not a HackaTime extension, but actually is simply a custom dashboard using HackaTime's api to gather information. Information gathering is key to a good dashboard. It uses sveltekit, and nodejs as it's tech stack. For the Backend (using nodejs), it's running on my 5 year old chromebook.
 
 
 ## how to run it locally
@@ -45,7 +49,6 @@ npm install
 npm run dev```
 The files are:
 > - .env
-> - tokens.json
 > - hkmData.json
 >
 > #### What do you put in those files???
@@ -56,7 +59,7 @@ The files are:
 >HACKATIME_UID = <YOUR HACKATIME UID>
 >CURRENT_SERVER = NA
 >```
->> Why make ```CURRENT_SERVER``` NA?? Because the NA server for the **HackaMeter** is the **MAIN** server. The EU server, meanwhile is only used so that api calls to HackaTime will be faster.
+>> Why make ```CURRENT_SERVER``` NA?? Because it's complicated.
 >  ##### For the JSON files:
 > Put
 >```json
@@ -70,4 +73,5 @@ npm run dev
 ``` 
  http://localhost:5173 
  ```
-
+## Contact Info:
+***THE ONLY WAY TO CONTACT ME: DM me on slack (@blxm)***

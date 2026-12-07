@@ -32,7 +32,6 @@
       amount: goalInputs.amount.value,
       date: goalInputs.date.value,
       projects: (seeIfAllProjectsSelected()) ? "𝓪𝔩𝓵" : selectedProjects,
-      dateCreated: new Date().toISOString().split("T")[0],
     };
     let valid = true;
     const goalRequirements = {
@@ -40,6 +39,7 @@
       description: { required: false, maxLength: 40 },
       amount: { required: true, min: 1, max: 5000 },
       date: { required: true },
+      projects: { required: true },
     };
 
     for (const input in goalInfo) {
@@ -54,12 +54,16 @@
       isNoProjectsSelected = false;
     }
     if (valid) {
+      goalInfo.dateCreated = new Date().toISOString().split("T")[0];
+      console.log("Creating Big Goal with info:", goalInfo);
+      console.log("Selected Projects:", goalInfo.projects);
       socket.emit("createBigGoal", goalInfo);
       disableButton = true;
       socket.once("createBigGoalResponse", (response) => {
         if (response.success) {
           console.log("Big Goal created successfully!");
           alert("Big Goal created successfully!");
+          
           changePopup(false);
           currentPopup = false;
           hackatimeData.customData.bigGoals = {
@@ -69,6 +73,7 @@
             date: goalInfo.date,
             projects: (seeIfAllProjectsSelected()) ? "𝓪𝔩𝓵" : selectedProjects,
           };
+          
           alert("Reloading page to update Big Goal information...");
           location.reload();
         } else {
@@ -80,6 +85,8 @@
 
 
     function checkInputs(input) {
+      console.log(input, "input");
+      if(  input == "name" || input == "amount"){
       if (
         goalInfo[input].length < goalRequirements[input].minLength ||
         goalInfo[input].length > goalRequirements[input].maxLength ||
@@ -91,6 +98,7 @@
       } else {
         goalInputs[input].ariaInvalid = "false";
       }
+    }
       if (goalRequirements[input].required && !goalInfo[input]) {
         goalInputs[input].ariaInvalid = "true";
         valid = false;
@@ -132,7 +140,7 @@
     <div
       style="display:flex; flex-direction: row; row-gap: 0.05rem; column-gap: 0.4rem; flex-wrap: wrap; margin:auto; max-width:45.5rem; justify-content:center; text-align:center;"
     >
-      <label for="goalName" style="max-width:10rem;">
+      <label for="goalName" data-tooltip="Must be between 3 and 16 characters" style="max-width:10rem;">
         Goal Name*
         <input
           id="goalName"

@@ -52,7 +52,9 @@ function createBigGoal(data, socket, userId) {
       name: data.name,
       description: data.description,
       amount: data.amount,
-      deadline: data.date,
+      date: data.date,
+      projects: data.projects,
+      dateCreated: Date.now(),
     };
 
     socket.emit("createBigGoalResponse", {

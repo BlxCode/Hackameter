@@ -1,10 +1,19 @@
 <script>
   import { hackatimeData } from "./main.svelte";
+  import { socket } from "./initiateSocket.svelte";
   let bigGoals = $state(false);
+  let daysLeft = $state();
   let { changePopup, currentPopup } = $props();
   if (hackatimeData.customData && hackatimeData.customData.bigGoal) {
     if (hackatimeData.customData.bigGoal["name"]) {
       bigGoals = true;
+      daysLeft = Number(
+        (
+          (new Date(hackatimeData.customData.bigGoal.date).getTime() -
+            new Date().getTime()) /
+          (1000 * 60 * 60 * 24)
+        ).toFixed(1),
+      );
     } else {
       bigGoals = false;
     }
@@ -13,11 +22,38 @@
   }
   console.log(hackatimeData.simpleData.last3WeeksAverage);
 
-  let daysLeft = $state(Number((
-    (new Date(hackatimeData.customData.bigGoal.date).getTime() -
-      new Date().getTime()) /
-      (1000 * 60 * 60 * 24)).toFixed(1)),
-  );
+function claimPoints(event) {
+event.target.disabled = true;
+event.target.innerText = "Claiming Points...";
+  if (hackatimeData.customData.bigGoal.status == "completed") {
+    socket.emit("claimBigGoalPoints", {
+    
+    });
+    socket.once("bigGoalPointsClaimed", (response) => {
+      event.target.disabled = false;
+      event.target.innerText = "Claimed Points";
+      if (response.success) {
+        alert(
+          `You have claimed ${hackatimeData.customData.bigGoal.amount} points for completing your Big Goal!`,
+        );
+        hackatimeData.customData.bigGoal.status = "claimed";
+        alert("Refreshing page to update your points and badge...");
+        location.reload();
+      } else {
+        alert(
+          `There was an error claiming your points: ${response.error}. Please try again later.`,
+        );
+      }
+    });
+  } else {
+    alert("You cannot claim points for a goal that is not completed.");
+  }
+}
+
+
+
+
+
 </script>
 
 <div
@@ -62,72 +98,106 @@
               ? hackatimeData.customData.bigGoal.projects.join(", ")
               : `${hackatimeData.customData.bigGoal.projects.length} projects`}
         </p>
+      </article>
+      <br />
+      {#if hackatimeData.customData.bigGoal.status == "active" && hackatimeData.customData.bigGoal.expired == "false"}
+        <article>
+          <h4>Goal Progress</h4>
+          <progress
+            style="margin-bottom:0.25rem;"
+            value={Number(hackatimeData.customData.bigGoal.totalHours) || 0}
+            max={Number(hackatimeData.customData.bigGoal.amount) || 0}
+          ></progress>
+          <small style="margin-top:0px;">
+            {Number(hackatimeData.customData.bigGoal.totalHours).toFixed(1)} / {hackatimeData
+              .customData.bigGoal.amount} hours completed ({(
+              (Number(hackatimeData.customData.bigGoal.totalHours) /
+                Number(hackatimeData.customData.bigGoal.amount)) *
+              100
+            ).toFixed(1) || 0}%)
+          </small>
+
+          <p>
+            Now, you must code {(
+              Number(hackatimeData.customData.bigGoal.amount) -
+              Number(hackatimeData.customData.bigGoal.totalHours)
+            ).toFixed(1)} more hours total to complete your goal. <br />
+            That's approximately {(
+              (Number(hackatimeData.customData.bigGoal.amount) -
+                Number(hackatimeData.customData.bigGoal.totalHours)) /
+              (Number(hackatimeData.simpleData.last3WeeksAverage) / 3600 / 7)
+            ).toFixed(1)} days of work at your
+            <span
+              data-tooltip="Your average coding time over the last 3 weeks. (If you, for example attended a hackathon during that time, this will be affected.)"
+            >
+              current pace.
+            </span>
+            <br />
+            {(Number(hackatimeData.customData.bigGoal.amount) -
+              Number(hackatimeData.customData.bigGoal.totalHours)) /
+              Number(daysLeft) >
+            0
+              ? `Lock in!!`
+              : "You are on track!"}
+          </p>
         </article>
         <br />
-                  {#if hackatimeData.customData.bigGoal.status == "active" && hackatimeData.customData.bigGoal.expired == "false"}
-
         <article>
-            <h4>Goal Progress</h4>
-            <progress
-              style="margin-bottom:0.25rem;"
-              value={Number(hackatimeData.customData.bigGoal.totalHours)}
-              max={Number(hackatimeData.customData.bigGoal.amount)}
-            ></progress>
-            <small style="margin-top:0px;">
-              {Number(hackatimeData.customData.bigGoal.totalHours).toFixed(1)} / {hackatimeData
-                .customData.bigGoal.amount} hours completed ({(
-                (Number(hackatimeData.customData.bigGoal.totalHours) /
-                  Number(hackatimeData.customData.bigGoal.amount)) *
-                100
-              ).toFixed(1)}%)
-            </small>
-            
-                <p>
-              Now, you must code {(
-                Number(hackatimeData.customData.bigGoal.amount) -
-                Number(hackatimeData.customData.bigGoal.totalHours)
-              ).toFixed(1)} more hours total to complete your goal. <br />
-              That's approximately {(
-                (Number(hackatimeData.customData.bigGoal.amount) -
-                  Number(hackatimeData.customData.bigGoal.totalHours)) /
-                ((Number(hackatimeData.simpleData.last3WeeksAverage) / 3600) / 7)
-              ).toFixed(1)} days of work at your
-              <span
-                data-tooltip="Your average coding time over the last 3 weeks. (If you, for example attended a hackathon during that time, this will be affected.)"
-              >
-                current pace.
-              </span>
-              <br />
-             {(Number(hackatimeData.customData.bigGoal.amount) -
-                Number(hackatimeData.customData.bigGoal.totalHours)) /
-              Number(daysLeft) >
-              0
-                ? `Lock in!!`
-                : "You are on track!"}
-            </p>
-            </article>
-            <br>
-            <article>
-            <h4 >Daily Progress</h4>
-                        <progress  value={Number(hackatimeData.customData.bigGoal.todayHours)} max={Number(hackatimeData.customData.bigGoal.amount - Number(hackatimeData.customData.bigGoal.totalHours)) / Number(daysLeft)}></progress>
-<small style="margin-top:0px;">  {(Number(hackatimeData.customData.bigGoal.todayHours) ).toFixed(1)} / {(Number(hackatimeData
-                .customData.bigGoal.amount - Number(hackatimeData.customData.bigGoal.totalHours)) / Number(daysLeft)).toFixed(1)} hours completed ({
-                (Number(hackatimeData.customData.bigGoal.todayHours) /
-                  (Number(hackatimeData.customData.bigGoal.amount - Number(hackatimeData.customData.bigGoal.totalHours)) / Number(daysLeft)) *
-                100
-              ).toFixed(1)}%)</small>
-            <p>
-              To finish any goal, small steps are key. Try to code each day to
-              stay on track. <br>
-              <span style="background-color:rgba(255, 255, 0, 0.25);">Code for {(
-                Number(hackatimeData.customData.bigGoal.amount - Number(hackatimeData.customData.bigGoal.totalHours)) / Number(daysLeft)
-              ).toFixed(1)} hours per day</span> to finish your goal on time.
-            </p>
-            <br />
-        
-        
+          <h4>Daily Progress</h4>
+          <progress
+            value={Number(hackatimeData.customData.bigGoal.todayHours)}
+            max={Number(
+              hackatimeData.customData.bigGoal.amount -
+                Number(hackatimeData.customData.bigGoal.totalHours),
+            ) / Number(daysLeft)}
+          ></progress>
+          <small style="margin-top:0px;">
+            {Number(hackatimeData.customData.bigGoal.todayHours).toFixed(1)} / {(
+              Number(
+                hackatimeData.customData.bigGoal.amount -
+                  Number(hackatimeData.customData.bigGoal.totalHours),
+              ) / Number(daysLeft)
+            ).toFixed(1)} hours completed ({(
+              (Number(hackatimeData.customData.bigGoal.todayHours) /
+                (Number(
+                  hackatimeData.customData.bigGoal.amount -
+                    Number(hackatimeData.customData.bigGoal.totalHours),
+                ) /
+                  Number(daysLeft))) *
+              100
+            ).toFixed(1)}%)
+          </small>
+          <p>
+            To finish any goal, small steps are key. Try to code each day to
+            stay on track. <br />
+            <span style="background-color:rgba(255, 255, 0, 0.25);">
+              Code for {(
+                Number(
+                  hackatimeData.customData.bigGoal.amount -
+                    Number(hackatimeData.customData.bigGoal.totalHours),
+                ) / Number(daysLeft)
+              ).toFixed(1)} hours per day
+            </span> to finish your goal on time.
+          </p>
+          <br />
         </article>
-       {/if}
+      {:else if hackatimeData.customData.bigGoal.status == "completed"}
+        <article id="completedCard">
+          <h3>Congratulations!</h3>
+          <p>You have completed your Big Goal!</p>
+          <p>
+            You have earned {hackatimeData.customData.bigGoal.amount} points and
+            a badge for completing your goal.
+          </p>
+          <button onclick={claimPoints}>Claim Points!</button>
+        </article>
+      {:else if hackatimeData.customData.bigGoal.expired == "true"}
+        <article id="failedCard">
+          <h3>Oh no!</h3>
+          <p>Your Big Goal has expired.</p>
+          <p>Unfortunately, you did not complete your goal on time.</p>
+        </article>
+      {/if}
     {:else}
       <article>
         <h3>There are no Big Goals yet.</h3>
@@ -141,6 +211,24 @@
 </div>
 
 <style>
+  @media (prefers-color-scheme: dark) {
+    #completedCard {
+      background-color: #263b2d !important;
+      border: 1px solid #426b4c !important;
+    }
+    #failedCard {
+      background-color: #421d19 !important;
+      border: 1px solid #78372c !important;
+    }
+  }
+  #completedCard {
+    background-color: #e8f5eb;
+    border: 1px solid #b2d7ba;
+  }
+  #failedCard {
+    background-color: #fceae7;
+    border: 1px solid #e9b6ad;
+  }
   article {
     flex: 1;
     vertical-align: middle;

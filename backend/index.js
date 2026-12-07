@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import { io } from "socket.io-client";
 import { encryptToken, decryptToken } from "./hackatimeTokenEncryption.js";
+import { claimBigGoalPoints } from "./claimBigGoalPoints.js";
 import fs from "fs";
 import { getApis } from "./allApiRequirements.js";
 import { createBigGoal } from "./createBigGoal.js";
@@ -21,21 +22,21 @@ const hackameterApiToken = process.env.HACKATIME_SECRET;
 let NAServer;
 let recieveEUServer;
 if (currentServer == "NA") {
-  const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000); // 60 days in milliseconds
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 hour in milliseconds
   setInterval(
     () => {
-      const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000); // 60 days in milliseconds
+      const oneHourAgo = new Date(Date.now() -  60 * 60 * 1000); // 1 hour in milliseconds
 
       for (const userId of Object.keys(hackatimeTokens)) {
         const tokenData = hackatimeTokens[userId];
         const timestamp = tokenData.timestamp;
-        if (timestamp < sixtyDaysAgo.getTime()) {
+        if (timestamp < oneHourAgo.getTime()) {
           delete hackatimeTokens[userId];
         }
       }
     },
-    24 * 60 * 60 * 1000,
-  ); // run every 24 hours
+   30 * 60 * 1000
+  ); // run every 30 minutes
   console.log("Starting server to recieve EU server connections...");
   recieveEUServer = new Server({
     path: "/nonNAServer/",
@@ -73,6 +74,44 @@ if (currentServer == "NA") {
     hackaMeterData = JSON.parse(fs.readFileSync("./hkmData.json", "utf8"));
   }, 60000);
 }
+
+function initHackaMeterDataForUser(userId, email) {
+  if (!hackaMeterData[userId]) {
+    hackaMeterData[userId] = {
+      joinedAt: Date.now(),
+      points: 0,
+      bigGoal: {},
+      email: email,
+      achievements: {},
+      friends: [],
+      settings: {},
+    };
+  } else {
+    // check for missing things
+    if (!hackaMeterData[userId].joinedAt) {
+      hackaMeterData[userId].joinedAt = Date.now();
+    }
+    if (!hackaMeterData[userId].points) {
+      hackaMeterData[userId].points = 0;
+    }
+    if (!hackaMeterData[userId].bigGoal) {
+      hackaMeterData[userId].bigGoal = {};
+    }
+    if (!hackaMeterData[userId].email) {
+      hackaMeterData[userId].email = email;
+    }
+    if (!hackaMeterData[userId].achievements) {
+      hackaMeterData[userId].achievements = {};
+    }
+    if (!hackaMeterData[userId].friends) {
+      hackaMeterData[userId].friends = [];
+    }
+    if (!hackaMeterData[userId].settings) {
+      hackaMeterData[userId].settings = {};
+    }
+  }
+}
+
 server.on("connection", (socket) => {
   let accessToken = null;
   let loginToken = null;
@@ -132,60 +171,7 @@ server.on("connection", (socket) => {
         });
       }
     }
-    // my way
-    if (
-      msg.loginToken != null &&
-      msg.loginToken != undefined &&
-      msg.loginToken != "" &&
-      msg.loginToken
-    ) {
-      // if login token is present, decrypt it and check if it is valid
-      const decryptedToken = decryptToken(msg.loginToken);
-      if (decryptedToken) {
-        const [userIdFromToken, emailFromToken] = decryptedToken.split(":");
-        if (currentServer == "NA") {
-          if (
-            hackatimeTokens[userIdFromToken] &&
-            hackatimeTokens[userIdFromToken].loginToken === msg.loginToken
-          ) {
-            accessToken = decryptToken(
-              hackatimeTokens[userIdFromToken].hackatimeToken,
-            );
-            userId = userIdFromToken;
-            console.log(
-              "Successfully authenticated with Login Token. Redirecting to portal...",
-            );
-            getWakatimeApiKey();
-            if (!hackaMeterData[userId]) {
-              hackaMeterData[userId] = {
-                joinedAt: Date.now(),
-                points: 0,
-                bigGoal: {},
-              };
-            }
-          } else {
-            console.error("Invalid login token provided.");
-            socket.emit("auth_response", {
-              error: "Invalid login token",
-              success: false,
-            });
-            return;
-          }
-        }
-      } else {
-        console.error("Failed to decrypt the login token.");
-        socket.emit("auth_response", {
-          error: "Failed to decrypt the login token",
-          success: false,
-        });
-        return;
-      }
-    } // hackatime
-    else if (
-      (msg.code && msg.uri) ||
-      msg.loginToken == null ||
-      msg.loginToken == undefined
-    ) {
+  
       fetch("https://hackatime.hackclub.com/oauth/token", {
         method: "POST",
         headers: {
@@ -254,6 +240,7 @@ server.on("connection", (socket) => {
                         );
                       }
                       getWakatimeApiKey();
+                      initHackaMeterDataForUser(userId, data.emails[0]);
                     }
                   } else {
                     if (data.error) {
@@ -295,7 +282,7 @@ server.on("connection", (socket) => {
           });
           return;
         });
-    }
+    
     // get wakatime api key
   });
   socket.on("api_request", (msg) => {
@@ -394,7 +381,9 @@ server.on("connection", (socket) => {
       }
     }
   });
-
+  socket.on("claimBigGoalPoints", (data) => {
+    claimBigGoalPoints(data, userId, socket);
+  });
   socket.on("createBigGoal", (data) => {
     createBigGoal(data, socket, userId);
   });
