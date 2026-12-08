@@ -9,10 +9,6 @@ if (hackatimeData.customData && hackatimeData.customData.points) {
   xpAmt = 0;
 }
 
-function logout() {
-  sessionStorage.removeItem("loginToken");
-  location.reload();
-}
 </script>
 <div style="width: fit-content;">
 <button onclick = {() => { menuClicked = !menuClicked; }}  id="menu" class="secondary" style="margin:0.5rem; display:none;">Menu</button>
@@ -21,7 +17,6 @@ function logout() {
   <button style="cursor:default;">
    {xpAmt} Points
   </button>
-    <button class="outline secondary" onclick={logout}>Logout</button>
   </div>
 </div>
 

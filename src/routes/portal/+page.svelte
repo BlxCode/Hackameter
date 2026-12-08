@@ -1,5 +1,7 @@
 <script>
   import STONKS from "#lib/assets/STONKS.png";
+  import { replaceState } from '$app/navigation';
+ 
   import Dashboard from "./main.svelte";
   import { socket } from "./initiateSocket.svelte";
   const HACKATIME_UID = import.meta.env.VITE_HACKATIME_UID;
@@ -24,47 +26,7 @@
   onMount(() => {
     currentUrl = window.location.href;
     // if user dosnt have code and first time in this site
-    if (
-      sessionStorage.getItem("loginToken") &&
-      sessionStorage.getItem("loginToken") != "" &&
-      sessionStorage.getItem("loginToken") != null &&
-      sessionStorage.getItem("loginToken") != undefined
-    ) {
-      socket.emit("auth", { loginToken: sessionStorage.getItem("loginToken") });
-
-      socket.on("auth_response", (data) => {
-        if (data.success) {
-          trigger = true;
-
-          setTimeout(() => {
-            if (data.success) {
-              console.log(
-                "Successfully authenticated with HackaTime. Redirecting to portal...",
-              );
-            } else {
-              console.error("Authentication failed:", data.error);
-              alert(
-                "Authentication failed: " +
-                  data.error +
-                  ". Please try again, and if the problem persists, dm me on slack or smth.",
-              );
-              window.location.href = dev
-                ? "http://localhost:5173"
-                : "https://hackameter.blxm.me";
-            }
-          }, 400);
-        }
-      });
-    } else if (
-      currentUrl.includes("code=") == false &&
-      !sessionStorage.getItem("loginToken")
-    ) {
-      window.location.href = dev
-        ? "http://localhost:5173"
-        : "https://hackameter.blxm.me";
-    }
-    // if user has code and first time in this site
-    else if (currentUrl.includes("code=")) {
+  if(currentUrl.includes("code=") ) {
       const code = currentUrl.split("code=")[1].split("&")[0];
       const msg = {
         code: code,
@@ -89,17 +51,12 @@
 
           console.log(
             "Successfully authenticated with HackaTime. Redirecting to portal...",
-          );
-          if (
-            data.loginToken != undefined &&
-            data.loginToken != null &&
-            data.loginToken != ""
-          ) {
-            sessionStorage.setItem("loginToken", data.loginToken);
-          }
-          window.location.href = dev
-            ? "http://localhost:5173/portal"
-            : "https://hackameter.blxm.me/portal";
+          );    
+
+          replaceState("/portal");
+          sessionStorage.setItem("autoLogin", "true");
+  
+      
         } else {
           if (data.error == "invalid_grant") {
             console.error(
@@ -110,15 +67,7 @@
               : "https://hackameter.blxm.me";
             return;
           }
-          if (data.error == "Invalid login token") {
-            sessionStorage.removeItem("loginToken");
-            alert("Invalid login token. Please try logging in again.");
-
-            window.location.href = dev
-              ? "http://localhost:5173"
-              : "https://hackameter.blxm.me";
-            return;
-          }
+       
           alert(
             "An error occurred: " +
               data.error +
@@ -129,9 +78,14 @@
             : "https://hackameter.blxm.me";
         }
       });
+  } else {
+      
+      window.location.href = dev
+        ? "http://localhost:5173"
+        : "https://hackameter.blxm.me";
     }
     // if user denied access to the app
-    else if (currentUrl.includes("error=")) {
+   if (currentUrl.includes("error=")) {
       const error = currentUrl.split("error=")[1].split("&")[0];
       console.log(error);
       if (error === "access_denied") {
@@ -146,15 +100,6 @@
             ". Please try again, and if the problem persists, dm me on slack or smth.",
         );
       }
-    } else if (
-      sessionStorage.getItem("loginToken") == null ||
-      sessionStorage.getItem("loginToken") == undefined ||
-      sessionStorage.getItem("loginToken") == ""
-    ) {
-      sessionStorage.removeItem("loginToken");
-      window.location.href = dev
-        ? "http://localhost:5173"
-        : "https://hackameter.blxm.me";
     }
     setTimeout(() => {
       isConnected = socket.connected;

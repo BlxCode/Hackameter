@@ -27,7 +27,7 @@
   // AUTHENTICATOR
   socket.on("auth_response", (data) => {
     if (data.success) {
-      console.log("Authentication successful:", data);
+      console.log("Authentication successful");
 
       authenticated.value = true;
 

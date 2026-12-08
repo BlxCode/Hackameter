@@ -11,24 +11,23 @@
     const NA_UID = import.meta.env.VITE_NA_UID;
     console.log("Server detected:", server);
     redirectUrl = window.location.origin;
-    if (sessionStorage.getItem("loginToken")) {
-      if (
-        sessionStorage.getItem("loginToken") == null ||
-        sessionStorage.getItem("loginToken") == undefined ||
-        sessionStorage.getItem("loginToken") == ""
-      ) {
-        sessionStorage.removeItem("loginToken");
-        window.location.href = dev
-          ? "http://localhost:5173"
-          : "https://hackameter.blxm.me";
-        return;
+
+    whenMounted = true;
+
+    const params = new URLSearchParams({
+      client_id: NA_UID,
+      redirect_uri: `${redirectUrl}/portal`,
+      response_type: "code",
+      scope: "profile read",
+    });
+
+    linkUrl = `https://hackatime.hackclub.com/oauth/authorize?${params}`;
+    if (sessionStorage.getItem("autoLogin")) {
+      if (sessionStorage.getItem("autoLogin") === "true") {
+        location.href = linkUrl;
       }
-      whenMounted = true;
-
-      linkUrl = `${redirectUrl || "https://hackameter.blxm.me"}/portal?server=${server}`;
-    } else {
-      whenMounted = true;
-
+    }
+    $effect(() => {
       const params = new URLSearchParams({
         client_id: NA_UID,
         redirect_uri: `${redirectUrl}/portal`,
@@ -37,17 +36,7 @@
       });
 
       linkUrl = `https://hackatime.hackclub.com/oauth/authorize?${params}`;
-      $effect(() => {
-        const params = new URLSearchParams({
-          client_id: NA_UID,
-          redirect_uri: `${redirectUrl}/portal`,
-          response_type: "code",
-          scope: "profile read",
-        });
-
-        linkUrl = `https://hackatime.hackclub.com/oauth/authorize?${params}`;
-      });
-    }
+    });
   });
 </script>
 
@@ -56,13 +45,13 @@
     <h1>HackaMeter</h1>
     <p class="text-xlg">
       The <strong>ultimate</strong>
-      <a class="text-blue-300 underline" href="https://hackatime.hackclub.com/"
-        >HackaTime</a
-      > extension
+      <a class="text-blue-300 underline" href="https://hackatime.hackclub.com/">
+        HackaTime
+      </a> extension
     </p>
   </hgroup>
-  <a href={linkUrl}
-    ><button
+  <a href={linkUrl}>
+    <button
       disabled={!whenMounted}
       aria-busy={!whenMounted}
       class="primary"
@@ -70,9 +59,9 @@
         ? `Connected to ${server} server...`
         : "Loading..."}
     >
-      Enter HackaMeter</button
-    ></a
-  >
+      Enter HackaMeter
+    </button>
+  </a>
   <a
     href="https://hackclub.enterprise.slack.com/archives/C0CBY1UKFK6"
     target="_blank"

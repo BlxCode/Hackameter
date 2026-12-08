@@ -6,24 +6,7 @@
   export const connected = $state({ value: false });
   //get continent actually now gets the closest server
  async function getContinent() {
-    const params = browser
-      ? new URLSearchParams(window.location.search)
-      : new URLSearchParams();
-    if (params.has("server")) {
-      const serverParam = params.get("server");
-      if (serverParam === "NA" || serverParam === "EU") {
-        console.log("Server parameter provided:", serverParam);
-        return serverParam;
-      } else {
-        console.warn(
-          "Invalid server parameter provided. Defaulting to NA server.",
-        );
-        return "NA";
-      }
-    }
-    console.log(
-      "No server parameter provided. Defaulting to NA server. If you are in Europe, please use the EU server by adding ?server=EU to the URL.",
-    );
+ 
     return "NA";
   }
 const continent = browser ? getContinent() : null;

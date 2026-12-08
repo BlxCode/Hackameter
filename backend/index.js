@@ -1,6 +1,5 @@
 import { Server } from "socket.io";
-import { io } from "socket.io-client";
-import { encryptToken, decryptToken } from "./hackatimeTokenEncryption.js";
+import { encryptToken } from "./hackatimeTokenEncryption.js";
 import { claimBigGoalPoints } from "./claimBigGoalPoints.js";
 import fs from "fs";
 import { getApis } from "./allApiRequirements.js";
@@ -8,47 +7,9 @@ import { createBigGoal } from "./createBigGoal.js";
 import "dotenv/config";
 console.log("Starting server...");
 const currentServer = process.env.CURRENT_SERVER;
-const serverToServerSecret = process.env.SERVER_TO_SERVER_SECRET;
-let hackatimeTokensJson;
-let hackatimeTokens;
-if (currentServer == "NA") {
-  hackatimeTokensJson = fs.readFileSync("tokens.json", "utf8");
 
-  // delete old tokens
-  hackatimeTokens = JSON.parse(hackatimeTokensJson);
-  // delete old tokens after boot
-}
-const hackameterApiToken = process.env.HACKATIME_SECRET;
-let NAServer;
-let recieveEUServer;
-if (currentServer == "NA") {
-  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000); // 1 hour in milliseconds
-  setInterval(
-    () => {
-      const oneHourAgo = new Date(Date.now() -  60 * 60 * 1000); // 1 hour in milliseconds
+console.log("Starting server to recieve EU server connections...");
 
-      for (const userId of Object.keys(hackatimeTokens)) {
-        const tokenData = hackatimeTokens[userId];
-        const timestamp = tokenData.timestamp;
-        if (timestamp < oneHourAgo.getTime()) {
-          delete hackatimeTokens[userId];
-        }
-      }
-    },
-   30 * 60 * 1000
-  ); // run every 30 minutes
-  console.log("Starting server to recieve EU server connections...");
-  recieveEUServer = new Server({
-    path: "/nonNAServer/",
-    cors: {
-      origin: [
-        "https://blxm-server.hackclub.app",
-        "https://nest-api.blxm.me",
-        "https://test-api.blxm.me",
-      ],
-    },
-  });
-}
 let apisFetchedLastHalfMinute = {};
 
 const server = new Server({
@@ -126,164 +87,111 @@ server.on("connection", (socket) => {
   console.log("current users:", currUsers);
 
   // auth coming in from client handeling
-  socket.on("auth", (msg) => {
-    console.log("Received auth message from :", socket.id);
-    function getWakatimeApiKey() {
-      console.log("Fetching WakaTime API key for user:", userId);
-      if (accessToken && userId) {
-        fetch("https://hackatime.hackclub.com/api/v1/authenticated/api_keys", {
+  socket.on("auth", async (msg) => {
+    console.log("Received auth message from:", socket.id);
+
+    if (!msg?.code || !msg?.uri) {
+      socket.emit("auth_response", {
+        error: "Missing authorization code or redirect URI",
+        success: false,
+      });
+      return;
+    }
+
+    try {
+      const tokenResponse = await fetch(
+        "https://hackatime.hackclub.com/oauth/token",
+        {
+          method: "POST",
           headers: {
-            Authorization: "Bearer " + accessToken,
+            "Content-Type": "application/json",
           },
-        })
-          .then((response) => response.json())
-          .then((data) => {
-            if (data) {
-              wakatimeApiKey = data.token;
-              console.log(
-                "Successfully fetched WakaTime API key for user:",
-                userId,
-              );
-              console.log("socket.id:", socket.id);
-              socket.emit("auth_response", {
-                success: true,
-                loginToken: loginToken,
-              });
-            } else {
-              console.error("No WakaTime API keys found for the user.");
-              socket.emit("auth_response", {
-                error: "No WakaTime API keys found for the user.",
-                success: false,
-              });
-            }
-          })
-          .catch((error) => {
-            console.error("Error fetching WakaTime API key:", error);
-          });
-      } else {
-        console.error(
-          "Access token or user ID not available for WakaTime API key request.",
-        );
+          body: JSON.stringify({
+            client_id: process.env.HACKATIME_UID,
+            code: msg.code,
+            redirect_uri: msg.uri,
+            grant_type: "authorization_code",
+            client_secret: process.env.HACKATIME_SECRET,
+          }),
+        },
+      );
+      const tokenData = await tokenResponse.json();
+      if (tokenData.error) {
+        console.error("Error in response from HackaTime:", tokenData);
         socket.emit("auth_response", {
-          error:
-            "Access token or user ID not available for WakaTime API key request.",
+          error: tokenData.error,
           success: false,
         });
+        return;
       }
-    }
-  
-      fetch("https://hackatime.hackclub.com/oauth/token", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: process.env.HACKATIME_UID,
-          code: msg.code,
-          redirect_uri: msg.uri,
-          grant_type: "authorization_code",
-          client_secret: hackameterApiToken,
-        }),
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          if (data.error) {
-            console.error("Error in response from HackaTime:", data);
-            socket.emit("auth_response", {
-              error: data.error,
-              success: false,
-            });
-          } else {
-            // IF SUCCESSFUL, STORE ACCESS TOKEN
-            if (
-              data.scope == "profile read" &&
-              data.access_token &&
-              data.token_type == "Bearer"
-            ) {
-              if (
-                data.access_token == null ||
-                data.access_token == undefined ||
-                data.access_token == ""
-              ) {
-                console.error("Access token is null or undefined.");
-                socket.emit("auth_response", {
-                  error: "Access token is null or undefined",
-                  success: false,
-                });
-                return;
-              }
 
-              data.access_token ? (accessToken = data.access_token) : null;
-              accessToken = data.access_token ? data.access_token : accessToken;
-              fetch("https://hackatime.hackclub.com/api/v1/authenticated/me", {
-                headers: {
-                  Authorization: "Bearer " + accessToken,
-                },
-              })
-                .then((response) => response.json())
-                .then((data) => {
-                  if (data) {
-                    userId = data.id;
-                    slackId = data.slack_id;
-                    loginToken = encryptToken(userId + ":" + data.emails[0]);
-                    if (loginToken) {
-                      if (currentServer == "NA") {
-                        hackatimeTokens[userId] = {
-                          userId: userId,
-                          loginToken: loginToken,
-                          hackatimeToken: encryptToken(accessToken),
-                          timestamp: Date.now(),
-                        };
-                        fs.writeFileSync(
-                          "tokens.json",
-                          JSON.stringify(hackatimeTokens, null, 2),
-                        );
-                      }
-                      getWakatimeApiKey();
-                      initHackaMeterDataForUser(userId, data.emails[0]);
-                    }
-                  } else {
-                    if (data.error) {
-                      console.error("Error in response from HackaTime:", data);
-                      socket.emit("auth_response", {
-                        error: data.error,
-                        success: false,
-                      });
-                    } else {
-                      console.error(
-                        "Unexpected response from HackaTime:",
-                        data,
-                      );
-                      socket.emit("auth_response", {
-                        error: "Unexpected response from HackaTime",
-                        success: false,
-                      });
-                    }
-                  }
-                })
-                .catch((error) => {
-                  console.error(
-                    "Error fetching user data from HackaTime:",
-                    error,
-                  );
-                  socket.emit("auth_response", {
-                    error: "Failed to fetch user data",
-                    success: false,
-                  });
-                });
-            }
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching token from HackaTime:", error);
-          socket.emit("auth_response", {
-            error: "Failed to fetch token",
-            success: false,
-          });
-          return;
+      if (!tokenData.access_token || tokenData.token_type !== "Bearer") {
+        console.error("Unexpected token response from HackaTime:", tokenData);
+        socket.emit("auth_response", {
+          error: "Access token is missing or invalid",
+          success: false,
         });
-    
-    // get wakatime api key
+        return;
+      }
+
+      accessToken = tokenData.access_token;
+
+      const userResponse = await fetch(
+        "https://hackatime.hackclub.com/api/v1/authenticated/me",
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+      const userData = await userResponse.json();
+
+      if (!userResponse.ok || userData.error || !userData.id) {
+        console.error("Error fetching user data from HackaTime:", userData);
+        socket.emit("auth_response", {
+          error: userData.error || "Unexpected response from HackaTime",
+          success: false,
+        });
+        return;
+      }
+
+      userId = userData.id;
+      slackId = userData.slack_id;
+      const email = userData.emails?.[0] ?? userData.email;
+
+      initHackaMeterDataForUser(userId, email);
+
+      const keyResponse = await fetch(
+        "https://hackatime.hackclub.com/api/v1/authenticated/api_keys",
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+      const keyData = await keyResponse.json();
+      wakatimeApiKey = keyData?.token;
+
+      if (!wakatimeApiKey) {
+        console.error("No WakaTime API keys found for the user.");
+        socket.emit("auth_response", {
+          error: "No WakaTime API keys found for the user.",
+          success: false,
+        });
+        return;
+      }
+
+      console.log("Successfully authenticated user:", userId);
+      socket.emit("auth_response", {
+        success: true,
+      });
+    } catch (error) {
+      console.error("Error during HackaTime authentication:", error);
+      socket.emit("auth_response", {
+        error: "Failed to authenticate with HackaTime",
+        success: false,
+      });
+    }
   });
   socket.on("api_request", (msg) => {
     if (!accessToken || !userId || !wakatimeApiKey) {
@@ -295,26 +203,26 @@ server.on("connection", (socket) => {
       return;
     } else {
       console.log("Received API request for user:", userId, "ID:", userId);
-      if (userId == userId) {
-        const clientInfo = {
-          userId: userId,
-          accessToken: accessToken,
-          slackId: slackId,
-          wakatimeApiKey: wakatimeApiKey,
-        };
-        apisFetchedLastHalfMinute[userId] ??= {};
-        apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
-        // rate limit api
-        if (
-          (apisFetchedLastHalfMinute[userId][msg.apiName] != undefined &&
-            apisFetchedLastHalfMinute[userId][msg.apiName] != null &&
-            apisFetchedLastHalfMinute[userId][msg.apiName] &&
-            Date.now() -
-              apisFetchedLastHalfMinute[userId][msg.apiName].apiFetchedAt >
-              15000) ||
-          !apisFetchedLastHalfMinute[userId][msg.apiName]
-        ) {
-          getApis(clientInfo, msg.apiName).then((result) => {
+      const clientInfo = {
+        userId: userId,
+        accessToken: accessToken,
+        slackId: slackId,
+        wakatimeApiKey: wakatimeApiKey,
+      };
+      apisFetchedLastHalfMinute[userId] ??= {};
+      apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
+      // rate limit api
+      if (
+        (apisFetchedLastHalfMinute[userId][msg.apiName] != undefined &&
+          apisFetchedLastHalfMinute[userId][msg.apiName] != null &&
+          apisFetchedLastHalfMinute[userId][msg.apiName] &&
+          Date.now() -
+            apisFetchedLastHalfMinute[userId][msg.apiName].apiFetchedAt >
+            15000) ||
+        !apisFetchedLastHalfMinute[userId][msg.apiName]
+      ) {
+        getApis(clientInfo, msg.apiName)
+          .then((result) => {
             if (result) {
               if (result.status === "success") {
                 apisFetchedLastHalfMinute[userId][msg.apiName] = {
@@ -356,28 +264,21 @@ server.on("connection", (socket) => {
                 error: "No result returned from getApis function.",
               });
             }
-          });
-        } else {
-          if (apisFetchedLastHalfMinute[userId][msg.apiName]) {
+          })
+          .catch((error) => {
+            console.error("API request failed for user:", userId, error);
             socket.emit("api_response" + msg.id, {
-              success: true,
-              data: apisFetchedLastHalfMinute[userId][msg.apiName].data,
+              success: false,
+              error: "Failed to fetch API data",
             });
-          }
-        }
-
-        // hcm data
+          });
       } else {
-        console.error(
-          "User ID mismatch. API request userId:",
-          userId,
-          "Authenticated userId:",
-          userId,
-        );
-        socket.emit("api_response" + msg.id, {
-          success: false,
-          error: "User ID mismatch",
-        });
+        if (apisFetchedLastHalfMinute[userId][msg.apiName]) {
+          socket.emit("api_response" + msg.id, {
+            success: true,
+            data: apisFetchedLastHalfMinute[userId][msg.apiName].data,
+          });
+        }
       }
     }
   });

@@ -50,7 +50,6 @@ npm run dev```
 The files are:
 > - .env
 > - hkmData.json
->
 > #### What do you put in those files???
 >
 > ##### For .env:

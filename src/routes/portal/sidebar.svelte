@@ -13,10 +13,7 @@
       imageSrc = hackatimeData.simpleData.photo || imageSrc;
     }
   });
-  function logout() {
-    sessionStorage.removeItem("loginToken");
-    location.reload();
-  }
+ 
 </script>
 
 <nav>
@@ -88,7 +85,6 @@
     <small>Options</small>
     <ul>
       <li>
-        <button class="outline secondary" onclick={logout}>Logout</button>
       </li>
     </ul>
   </section>
