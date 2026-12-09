@@ -13,6 +13,7 @@
   import { connected } from "./initiateSocket.svelte";
   import BigGoals from "./biggoals.svelte";
   import Settings from "./settings.svelte";
+  import Leaderboards from "./leaderboards.svelte";
   
 
   export const authenticated = $state({ value: false });
@@ -117,6 +118,7 @@
     achievements: Achievements,
     bigGoals: BigGoals,
     settings: Settings,
+    leaderboards: Leaderboards,
   };
 export const popupCurrentlyShown = $state({ data: false });
 const Popups = {
@@ -186,7 +188,7 @@ const Popups = {
       left: 0.5rem;
       border-top: 1px solid var(--pico-secondary-border);
 
-      width: 235px;
+      width: 250px;
       height: calc(100vh - 90px + 0.1rem);
       box-shadow: 2rem 0 1rem rgba(0, 0, 0, 0.1);
     }
@@ -249,7 +251,7 @@ const Popups = {
       "header header"
       "menu content"
       "footer footer";
-    grid-template-columns: 250px 4fr;
+    grid-template-columns: 260px 4fr;
     grid-template-rows: auto 1fr auto;
     gap: 0;
     font-family: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif !important;

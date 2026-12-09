@@ -4,6 +4,7 @@ import { claimBigGoalPoints } from "./claimBigGoalPoints.js";
 import fs from "fs";
 import { getApis } from "./allApiRequirements.js";
 import { createBigGoal } from "./createBigGoal.js";
+import {doStuffAbtLbRequests} from "./doStuffAbtLbRequests.js";
 import "dotenv/config";
 console.log("Starting server...");
 const currentServer = process.env.CURRENT_SERVER;
@@ -292,7 +293,10 @@ server.on("connection", (socket) => {
   socket.on("ping", () => {
     socket.emit("pong", { message: "pong" });
   });
-
+  socket.on("getLeaderboards", (data) => {
+    const leaderboards = doStuffAbtLbRequests();
+    socket.emit("leaderboards", leaderboards);
+  });
   socket.on("disconnect", () => {
     console.log("user disconnected", socket.id);
     currUsers--;

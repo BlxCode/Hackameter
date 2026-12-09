@@ -302,9 +302,16 @@ export async function getApis(clientInfo, apiName) {
         }
 
 
+        // last 7 day horus
+        hackaMeterData[clientInfo.userId].last7DaysHours =
+          apiDataFetched[
+            "api/hackatime/v1/users/current/stats/last_7_days?api_key={YOUR_SECRET_TOKEN}"
+          ].data.total_seconds / 3600;
         // get username
 
         hackaMeterData[clientInfo.userId].username = apiDataFetched["api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"].data.display_name
+        hackaMeterData[clientInfo.userId].photo = apiDataFetched["api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"].data.photo
+        
       }else if(apiName == "aboutUser"){
         hackaMeterData[clientInfo.userId].email = apiDataFetched["api/v1/authenticated/me"].emails[0]
       }

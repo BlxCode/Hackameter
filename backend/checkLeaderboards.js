@@ -16,4 +16,64 @@
 
 
 */
+import {hackaMeterData} from "./index.js";
+export let leaderboards = {
+  points: {},
+  hours: {},
+};
+export function checkLeaderboards(lb) {
+  if (lb === "points") {
+        for (const [key, value] of Object.entries(hackaMeterData)) {
+            leaderboards.points[key] = {
+                value: value.points,
+                username: value.username,
+                photo: value.photo
+            };
+        }
+        leaderboards.points = Object.fromEntries(
+            Object.entries(leaderboards.points)
+                .sort((a, b) => b[1].value - a[1].value)
+                .slice(0, 10)
+        );
 
+    } else if (lb === "hours") {
+        for (const [key, value] of Object.entries(hackaMeterData)) {
+            leaderboards.hours[key] = {
+                value: value.last7DaysHours,
+                username: value.username,
+                photo: value.photo
+            };
+        }
+        leaderboards.hours = Object.fromEntries(
+            Object.entries(leaderboards.hours)
+                .sort((a, b) => b[1].value - a[1].value)
+                .slice(0, 10)
+        );
+    }
+
+
+}
+setTimeout(() => {
+  if(hackaMeterData) {
+  checkLeaderboards("points");
+  checkLeaderboards("hours");
+  } else {
+    setTimeout(() => {
+      if(hackaMeterData) {
+      checkLeaderboards("points");
+      checkLeaderboards("hours");
+      } else{
+        console.log("hackaMeterData not loaded yet, leaderboards will be empty for now.");
+      }
+    }, 1000);
+  }
+}, 1000);
+setInterval(() => {
+  checkLeaderboards("points");
+  
+}, 30 * 60 * 1000); 
+setTimeout(() => {
+  setInterval(() => {
+    checkLeaderboards("hours");
+  }, 30 * 60 * 1000); 
+}, 15 * 60 * 1000);

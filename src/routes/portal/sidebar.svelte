@@ -64,6 +64,13 @@
             onclick={(e) => changeDashboard("bigGoals")}>Big Goals</a
           >
         </li>
+        <li>
+          <a 
+            href=""
+            aria-current={currentDashboard === "leaderboards" ? "page" : "none"}
+            class={currentDashboard === "leaderboards" ? "outline" : ""}
+            onclick={(e) => changeDashboard("leaderboards")}>Leaderboards</a>
+        </li>
 
         <li>
           <a
