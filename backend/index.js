@@ -289,7 +289,10 @@ server.on("connection", (socket) => {
   socket.on("createBigGoal", (data) => {
     createBigGoal(data, socket, userId);
   });
+socket.on("request_leaderboard_data", (data) => {
 
+  socket.emit("leaderboard_data", doStuffAbtLbRequests());
+});
   socket.on("ping", () => {
     socket.emit("pong", { message: "pong" });
   });

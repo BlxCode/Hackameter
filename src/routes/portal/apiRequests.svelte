@@ -169,6 +169,7 @@
               "API request failed:",
               hackatimeData.apiRequests[apiId].error,
             );
+            location.reload();
           }
         }
       });

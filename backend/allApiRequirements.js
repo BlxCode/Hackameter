@@ -181,7 +181,12 @@ export async function getApis(clientInfo, apiName) {
                     return response.json();
                   })
                   .then((data) => {
-                    console.log("Data:", data, "sadfsadf:",`https://hackatime.hackclub.com/api/v1/authenticated/projects?include_archived=false&projects=${hackaMeterData[clientInfo.userId].bigGoal["projects"].join(",")}&start=${todayString}&end=${new Date().toISOString().split("T")[0]}`);
+                    console.log(
+                      "Data:",
+                      data,
+                      "sadfsadf:",
+                      `https://hackatime.hackclub.com/api/v1/authenticated/projects?include_archived=false&projects=${hackaMeterData[clientInfo.userId].bigGoal["projects"].join(",")}&start=${todayString}&end=${new Date().toISOString().split("T")[0]}`,
+                    );
                     return { status: "success", data: data };
                   })
                   .catch((error) => {
@@ -204,7 +209,10 @@ export async function getApis(clientInfo, apiName) {
               );
               if (hackaMeterGoalAllProjects.status == "success") {
                 if (hackaMeterGoalAllProjects.data["projects"] === undefined) {
-                  if (typeof hackaMeterGoalAllProjects.data["total_seconds"] === "number") {
+                  if (
+                    typeof hackaMeterGoalAllProjects.data["total_seconds"] ===
+                    "number"
+                  ) {
                     hackaMeterGoalTotalHours =
                       hackaMeterGoalAllProjects.data["total_seconds"] / 3600;
                   }
@@ -255,7 +263,11 @@ export async function getApis(clientInfo, apiName) {
                 if (
                   hackaMeterGoalAllProjectsToday.data["projects"] === undefined
                 ) {
-                  if (typeof hackaMeterGoalAllProjectsToday.data["total_seconds"] === "number") {
+                  if (
+                    typeof hackaMeterGoalAllProjectsToday.data[
+                      "total_seconds"
+                    ] === "number"
+                  ) {
                     hackaMeterGoalTodayHours =
                       hackaMeterGoalAllProjectsToday.data["total_seconds"] /
                       3600;
@@ -301,7 +313,6 @@ export async function getApis(clientInfo, apiName) {
           }
         }
 
-
         // last 7 day horus
         hackaMeterData[clientInfo.userId].last7DaysHours =
           apiDataFetched[
@@ -309,11 +320,44 @@ export async function getApis(clientInfo, apiName) {
           ].data.total_seconds / 3600;
         // get username
 
-        hackaMeterData[clientInfo.userId].username = apiDataFetched["api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"].data.display_name
-        hackaMeterData[clientInfo.userId].photo = apiDataFetched["api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"].data.photo
-        
-      }else if(apiName == "aboutUser"){
-        hackaMeterData[clientInfo.userId].email = apiDataFetched["api/v1/authenticated/me"].emails[0]
+        hackaMeterData[clientInfo.userId].username =
+          apiDataFetched[
+            "api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"
+          ].data.display_name;
+        hackaMeterData[clientInfo.userId].photo =
+          apiDataFetched[
+            "api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"
+          ].data.photo;
+        hackaMeterData[clientInfo.userId].currentStreak =
+          apiDataFetched["api/v1/authenticated/streak"].streak_days;
+
+let streakColor;
+let streakBorderColor;
+let isDarkMode = false; 
+             if ( hackaMeterData[clientInfo.userId].currentStreak>= 60) {
+          streakColor = isDarkMode ? "#182C46" : "#E5F0FC";
+          streakBorderColor = isDarkMode ? "#315578" : "#A9C8EB";
+        } else if (hackaMeterData[clientInfo.userId].currentStreak >= 30) {
+          streakColor = isDarkMode ? "#453510" : "#FFF4D6";
+          streakBorderColor = isDarkMode ? "#796027" : "#E8CB83";
+        } else if (hackaMeterData[clientInfo.userId].currentStreak >= 14) {
+          streakColor = isDarkMode ? "#30204B" : "#F1E9FC";
+          streakBorderColor = isDarkMode ? "#594078" : "#CBB5E8";
+        } else if (hackaMeterData[clientInfo.userId].currentStreak >= 7) {
+          streakColor = isDarkMode ? "#421D19" : "#FCEAE7";
+          streakBorderColor = isDarkMode ? "#78372C" : "#E9B6AD";
+        } else if (hackaMeterData[clientInfo.userId].currentStreak >= 5) {
+          streakColor = isDarkMode ? "#392719" : "#F9EEE3";
+          streakBorderColor = isDarkMode ? "#704526" : "#E2C1A0";
+        } else {
+          streakColor = isDarkMode ? "#263B2D" : "#E8F5EB";
+          streakBorderColor = isDarkMode ? "#426B4C" : "#B2D7BA";
+        }
+        apiDataFetched["streakColor"] = streakColor;
+        apiDataFetched["streakBorderColor"] = streakBorderColor;
+      } else if (apiName == "aboutUser") {
+        hackaMeterData[clientInfo.userId].email =
+          apiDataFetched["api/v1/authenticated/me"].emails[0];
       }
 
       return {

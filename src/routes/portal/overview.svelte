@@ -84,7 +84,9 @@
         } else if (hackatimeData.simpleData.streak >= 5) {
           streakColor = isDarkMode ? "#392719" : "#F9EEE3";
           streakBorderColor = isDarkMode ? "#704526" : "#E2C1A0";
-        } else {
+        } else if( hackatimeData.simpleData.streak >= 1 && hackatimeData.simpleData.streak < 5) {
+
+    
           streakColor = isDarkMode ? "#263B2D" : "#E8F5EB";
           streakBorderColor = isDarkMode ? "#426B4C" : "#B2D7BA";
         }

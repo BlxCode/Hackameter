@@ -27,8 +27,13 @@ export function checkLeaderboards(lb) {
             leaderboards.points[key] = {
                 value: value.points,
                 username: value.username,
-                photo: value.photo
+                photo: value.photo,
+                streak: value.currentStreak || 0,
             };
+            // also check if other lb has same streak
+            if (leaderboards.hours[key]) {
+            leaderboards.hours[key].streak = value.currentStreak || 0;
+            }
         }
         leaderboards.points = Object.fromEntries(
             Object.entries(leaderboards.points)
@@ -41,8 +46,14 @@ export function checkLeaderboards(lb) {
             leaderboards.hours[key] = {
                 value: value.last7DaysHours,
                 username: value.username,
-                photo: value.photo
+                photo: value.photo,
+                 streak: value.currentStreak || 0,
             };
+            //also double check other lb's streaks are updated too
+            if (leaderboards.points[key]){
+            leaderboards.points[key].streak = value.currentStreak || 0;
+        }
+              
         }
         leaderboards.hours = Object.fromEntries(
             Object.entries(leaderboards.hours)
@@ -75,5 +86,6 @@ setInterval(() => {
 setTimeout(() => {
   setInterval(() => {
     checkLeaderboards("hours");
+    
   }, 30 * 60 * 1000); 
 }, 15 * 60 * 1000);

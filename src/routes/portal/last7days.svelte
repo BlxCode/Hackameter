@@ -51,11 +51,13 @@
         if (Number(hackatimeData.simpleData.weeklyTrend) > 5) {
           trendColor = isDarkMode ? "#263B2D" : "#E8F5EB";
           trendBorderColor = isDarkMode ? "#426B4C" : "#B2D7BA";
+                  highlightTextOnWeeklyTrend = "Congrats!";
+
         } else {
-          trendColor = "var(--pico-card-background-color)";
-          trendBorderColor = "var(--pico-card-border-color)";
+          trendColor = isDarkMode ? "#1F3326" : "#DCEBDD";
+          trendBorderColor = isDarkMode ? "#334F3B" : "#A1C2A8";
+          highlightTextOnWeeklyTrend = "Code more, trust.";
         }
-        highlightTextOnWeeklyTrend = "Congrats!";
       } else if (trendIncreaseOrDecrease === "decrease") {
         if (Number(hackatimeData.simpleData.weeklyTrend) > 5) {
           trendColor = isDarkMode ? "#421D19" : "#FCEAE7";

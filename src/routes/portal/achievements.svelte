@@ -36,4 +36,16 @@
     {/if}
   {/if}
 {/each}
+<h2>Locked Achievements</h2>
+{#each Object.entries(allAchievements) as [key, value]}
+  {#if !hackatimeData.customData.achievements[key]}
+    <article
+      style="display:flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; margin: 1rem; text-align:center;"
+    >
+      <value.icon />
+      <p style="font-weight: bold;">{value.name}</p>
+      <p>{value.description}</p>
+    </article>
+  {/if}
+{/each}
 </div>
