@@ -80,14 +80,7 @@
             onclick={(e) => changeDashboard("leaderboards")}>Leaderboards</a>
         </li>
 
-        <li>
-          <a
-            href=""
-            aria-current={currentDashboard === "settings" ? "page" : "none"}
-            class={currentDashboard === "settings" ? "outline" : ""}
-            onclick={(e) => changeDashboard("settings")}>Settings</a
-          >
-        </li>
+      
       </section>
     </ul>
   </section>

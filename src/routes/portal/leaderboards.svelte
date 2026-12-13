@@ -53,11 +53,12 @@ let smallTextBelowButtonsDependingOnLbToShow = $derived(
             <br>
 
       <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-direction: column; justify-content: center; align-items: center;">
+      
         {#each Object.values(leaderboardData[lbToShow]) as entry}
-          <div style="width: 100%;">
-            <article style="width:100%; display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding: 0.5rem 1rem;">
-              <span><img draggable="false" style="width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 50%; border: 2px solid #ccc; user-select: none;" src={entry.photo} alt={`${entry.username}'s photo`} />
-              {entry.username} <Zap /> {entry.streak||0} Days</span> <span>{Number(entry.value).toFixed(1) || 0} {lbToShow === "points" ? "Points" : "Hours"}</span>
+          <div style="width: 100%; height:2.5rem;">
+            <article style="width:100%; display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding: 0.5rem 1rem; height:2.5rem;">
+              <span>{entry.rank}  <img draggable="false" style="margin-left:1rem;width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 50%; border: 2px solid #ccc; user-select: none;" src={entry.photo} alt={`${entry.username}'s photo`} />
+              {entry.username} <Zap style="margin-left:1rem;" /> {entry.streak||0} Days</span> <span>{Number(entry.value).toFixed(1) || 0} {lbToShow === "points" ? "Points" : "Hours"}</span>
             </article>
           </div>
         {/each}

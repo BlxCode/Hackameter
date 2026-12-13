@@ -14,6 +14,7 @@
   import BigGoals from "./biggoals.svelte";
   import Settings from "./settings.svelte";
   import Leaderboards from "./leaderboards.svelte";
+  import Projects from "./projects.svelte";
   
 
   export const authenticated = $state({ value: false });
@@ -119,6 +120,7 @@
     bigGoals: BigGoals,
     settings: Settings,
     leaderboards: Leaderboards,
+    projects: Projects,
   };
 export const popupCurrentlyShown = $state({ data: false });
 const Popups = {

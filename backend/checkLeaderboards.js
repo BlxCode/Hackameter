@@ -23,6 +23,7 @@ export let leaderboards = {
 };
 export function checkLeaderboards(lb) {
   if (lb === "points") {
+    leaderboards.points = {};
     for (const [key, value] of Object.entries(hackaMeterData)) {
       leaderboards.points[key] = {
         value: value.points,
@@ -49,7 +50,12 @@ export function checkLeaderboards(lb) {
       newPointsLeaderboard[`user_${entry.key}`] = leaderboards.points[entry.key];
     }
     leaderboards.points = newPointsLeaderboard;
+    let rank = 1;
+    for (const data of Object.values(leaderboards.points)) {
+      data.rank = rank++;
+    }
   } else if (lb === "hours") {
+    leaderboards.hours = {};
     for (const [key, value] of Object.entries(hackaMeterData)) {
       leaderboards.hours[key] = {
         value: value.last7DaysHours,
@@ -82,6 +88,11 @@ for (const entry of allHoursValues.slice(0, 10)) {
 leaderboards.hours = newHoursLeaderboard;
 
 console.log("SORTED:", Object.entries(leaderboards.hours));
+let rank = 1;
+for(const data of Object.values(leaderboards.hours)) {
+  rank++
+data.rank = rank;
+}
 
     console.log("leaderboards.hours updated:", leaderboards.hours);
     console.log(
