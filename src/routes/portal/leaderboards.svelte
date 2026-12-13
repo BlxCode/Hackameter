@@ -15,13 +15,7 @@
       console.log(data);
       // Handle the received leaderboard data here
       isLeaderboardDataLoading = false;
-      for (const value of Object.values(data["points"])) {
-        console.table(value);
-        console.log(`Key: , Value: ${value}`);
-        console.log(`Username: ${value.username}, Value: ${value.value}`);
-      }
-
-      leaderboardData = data;
+    leaderboardData = data;
       return data;
     });
   }
@@ -30,8 +24,6 @@
   let lbToShow = $state("points");
 
   let streakColor = $state("var(--pico-color)");
-
-  
 
   $inspect(leaderboardData);
 

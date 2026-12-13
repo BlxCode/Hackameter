@@ -41,7 +41,15 @@
           href=""
           aria-current={currentDashboard === "overview" ? "page" : "none"}
           class={currentDashboard === "overview" ? "outline" : ""}
-          onclick={(e) => changeDashboard("overview")}>Overview</a
+          onclick={(e) => changeDashboard("overview")}>Quick Overview</a
+        >
+      </li>
+        <li>
+        <a
+          href=""
+          aria-current={currentDashboard === "projects" ? "page" : "none"}
+          class={currentDashboard === "projects" ? "outline" : ""}
+          onclick={(e) => changeDashboard("projects")}>Projects</a
         >
       </li>
       <li>
