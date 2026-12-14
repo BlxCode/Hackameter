@@ -58,7 +58,7 @@ let smallTextBelowButtonsDependingOnLbToShow = $derived(
           <div style="width: 100%; height:2.5rem;">
             <article style="width:100%; display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding: 0.5rem 1rem; height:2.5rem;">
               <span>{entry.rank}  <img draggable="false" style="margin-left:1rem;width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: 50%; border: 2px solid #ccc; user-select: none;" src={entry.photo} alt={`${entry.username}'s photo`} />
-              {entry.username} <Zap style="margin-left:1rem;" /> {entry.streak||0} Days</span> <span>{Number(entry.value).toFixed(1) || 0} {lbToShow === "points" ? "Points" : "Hours"}</span>
+              {entry.username} <Zap style="margin-left:1rem;" /> {entry.streak||0} Days</span> <span>{Math.round(Number(entry.value))|| 0} {lbToShow === "points" ? "Points" : "Hours"}</span>
             </article>
           </div>
         {/each}

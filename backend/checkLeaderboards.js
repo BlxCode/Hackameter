@@ -90,8 +90,7 @@ leaderboards.hours = newHoursLeaderboard;
 console.log("SORTED:", Object.entries(leaderboards.hours));
 let rank = 1;
 for(const data of Object.values(leaderboards.hours)) {
-  rank++
-data.rank = rank;
+data.rank = rank++;
 }
 
     console.log("leaderboards.hours updated:", leaderboards.hours);

@@ -26,6 +26,10 @@
               hackatimeData.data[apiId][
                 "api/v1/users/{USER_ID}/stats?start_date=&end_date=&limit=1&features=&boundary_aware=true&total_seconds=false&no_ai_coding=false&test_param=false"
               ].data.total_seconds;
+              hackatimeData.simpleData["allProjects"] =
+              hackatimeData.data[apiId][
+                "api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}"
+              ].projects;
               hackatimeData.simpleData["topProject"] =
               hackatimeData.data[apiId][
                 "api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}"
