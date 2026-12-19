@@ -15,6 +15,8 @@
   import Settings from "./settings.svelte";
   import Leaderboards from "./leaderboards.svelte";
   import Projects from "./projects.svelte";
+  import DailyQuests from "./dailyQuests.svelte";
+  import DailySpin from "./dailySpin.svelte";
   
 
   export const authenticated = $state({ value: false });
@@ -121,6 +123,8 @@
     settings: Settings,
     leaderboards: Leaderboards,
     projects: Projects,
+    dailyQuests: DailyQuests,
+    dailySpin: DailySpin,
   };
 export const popupCurrentlyShown = $state({ data: false });
 const Popups = {

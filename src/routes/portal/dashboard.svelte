@@ -46,15 +46,13 @@
     "The file structure for this is soo cooked vro.",
     "what's the capital of france? oh oui oui oui, it is paris. merci.",
     "Are you a bot?",
-    "TY nest for the eu server.",
-    "TY my old chromebook for the na server.",
-  "made by a profetional idiot 🤓",
-  "instead of grinding for the pirate token, i'm grinding hackameter.",
-  "please dont ddos me or anything.",
-  "follow the hackclub code of conduct.",
-  "if you have any questions, dm me on (@blxm) slack.",
-  "if you have any questions, dont dm me on discord.",
-
+    "TY my old chromebook for the server.",
+    "made by a profetional idiot 🤓",
+    "instead of grinding for the pirate token, i'm grinding hackameter.",
+    "please dont ddos me or anything.",
+    "follow the hackclub code of conduct.",
+    "if you have any questions, dm me on (@blxm) slack.",
+    "if you have any questions, dont dm me on discord.",
   ];
   let pickedWelcomeWord =
     randomWelcomeWords[Math.floor(Math.random() * randomWelcomeWords.length)];
@@ -75,8 +73,10 @@
   <h2 id="overview top">Overview</h2>
   <div class="row">
     <Overview />
-  </div><br>
-  <h2>Last 7 Days</h2><br>
+  </div>
+  <br />
+  <h2>Last 7 Days</h2>
+  <br />
   <div class="row"><Last7Days /></div>
 </div>
 

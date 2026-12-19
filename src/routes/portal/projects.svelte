@@ -12,8 +12,8 @@
     );
   }
 </script>
-
-<button style="margin-top:2rem;" onclick={() => openHackaTimeProjectsStats("")}>
+<h2 style="margin-top:2rem;">Projects Stats</h2>
+<button style="margin-top:0.5rem;" onclick={() => openHackaTimeProjectsStats("")}>
   Open HackaTime Projects Stats Page
 </button>
 

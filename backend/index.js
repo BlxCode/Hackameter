@@ -5,6 +5,7 @@ import fs from "fs";
 import { getApis } from "./allApiRequirements.js";
 import { createBigGoal } from "./createBigGoal.js";
 import {doStuffAbtLbRequests} from "./doStuffAbtLbRequests.js";
+import { getDailySpinData, claimDailySpin } from "./dailySpin.js";
 import "dotenv/config";
 console.log("Starting server...");
 const currentServer = process.env.CURRENT_SERVER;
@@ -283,6 +284,12 @@ server.on("connection", (socket) => {
       }
     }
   });
+  socket.on("requestDailySpinData", () => {
+    const dailySpinData = getDailySpinData(userId);
+    socket.emit("dailySpinData", dailySpinData);
+    claimDailySpin(userId, dailySpinData?.prize, dailySpinData?.amount);
+  });
+ 
   socket.on("claimBigGoalPoints", (data) => {
     claimBigGoalPoints(data, userId, socket);
   });
@@ -295,6 +302,25 @@ socket.on("request_leaderboard_data", (data) => {
 });
   socket.on("ping", () => {
     socket.emit("pong", { message: "pong" });
+  });
+  socket.on("getPointsOfUser", (userName) => {
+    let userIdToFetch;
+    for (const [id, userData] of Object.entries(hackaMeterData)) {
+      if (userData.userName.toLowerCase() === userName.toLowerCase()) {
+        userIdToFetch = id;
+        break;
+      }
+    }
+    if (!userIdToFetch) {
+      socket.emit("pointsOfUser", {
+        error: "User not found",
+        userId: null,
+        points: null,
+      });
+      return;
+    }
+    const points = hackaMeterData[userIdToFetch]?.points ?? 0;
+    socket.emit("pointsOfUser", { userId: userIdToFetch, points: points });
   });
   socket.on("getLeaderboards", (data) => {
     const leaderboards = doStuffAbtLbRequests();

@@ -1,6 +1,7 @@
 <script>
   import { hackatimeData, apiRequest, authenticated } from "./main.svelte";
   import { socket } from "./initiateSocket.svelte";
+  import { browser } from "$app/env";
   const userName = $state({ data: "Username Not Found" });
   let { changeDashboard, currentDashboard } = $props();
 
@@ -12,8 +13,9 @@
       userName.data = hackatimeData.simpleData.userName;
       imageSrc = hackatimeData.simpleData.photo || imageSrc;
     }
+   
+    
   });
- 
 </script>
 
 <nav>
@@ -26,7 +28,7 @@
       alt="User Image"
       width="45"
       height="45"
-      style="border-radius: 50%;"
+      style="border-radius: 50%; border: 2px solid #ccc;"
       draggable="false"
     />
     <h3 style="margin-top: auto; margin-bottom:auto; margin-left: 0.5rem;">
@@ -38,53 +40,88 @@
     <ul>
       <li>
         <a
-          href=""
+          draggable="false"
+          href="?dashboard=default"
           aria-current={currentDashboard === "overview" ? "page" : "none"}
           class={currentDashboard === "overview" ? "outline" : ""}
-          onclick={(e) => changeDashboard("overview")}>Quick Overview</a
+          onclick={(e) => changeDashboard("overview")}
         >
-      </li>
-        <li>
-        <a
-          href=""
-          aria-current={currentDashboard === "projects" ? "page" : "none"}
-          class={currentDashboard === "projects" ? "outline" : ""}
-          onclick={(e) => changeDashboard("projects")}>Projects</a
-        >
+          Quick Overview
+        </a>
       </li>
       <li>
         <a
-          href=""
+          draggable="false"
+          href="?dashboard=projects"
+          aria-current={currentDashboard === "projects" ? "page" : "none"}
+          class={currentDashboard === "projects" ? "outline" : ""}
+          onclick={(e) => changeDashboard("projects")}
+        >
+          Projects
+        </a>
+      </li>
+      <li>
+        <a
+          draggable="false"
+          href="?dashboard=achievements"
           aria-current={currentDashboard === "achievements" ? "page" : "none"}
           class={currentDashboard === "achievements" ? "outline" : ""}
-          onclick={(e) => changeDashboard("achievements")}>Achievements</a
+          onclick={(e) => changeDashboard("achievements")}
         >
+          Achievements
+        </a>
       </li>
       <section />
       <section aria-label="HackaMeter Exclusives">
         <small>HackaMeter Exclusives</small>
-
         <li>
           <a
-            href=""
-            aria-current={currentDashboard === "bigGoals" ? "page" : "none"}
-            class={currentDashboard === "bigGoals" ? "outline" : ""}
-            onclick={(e) => changeDashboard("bigGoals")}>Big Goals</a
+            draggable="false"
+            href="?dashboard=dailySpin"
+            aria-current={currentDashboard === "dailySpin" ? "page" : "none"}
+            class={currentDashboard === "dailySpin" ? "outline" : ""}
+            onclick={(e) => changeDashboard("dailySpin")}
           >
+            Daily Chest
+          </a>
         </li>
         <li>
-          <a 
-            href=""
+          <a
+            draggable="false"
+            href="?dashboard=dailyQuests"
+            aria-current={currentDashboard === "dailyQuests" ? "page" : "none"}
+            class={currentDashboard === "dailyQuests" ? "outline" : ""}
+            onclick={(e) => changeDashboard("dailyQuests")}
+          >
+            Daily Quests
+          </a>
+        </li>
+        <li>
+          <a
+            draggable="false"
+            href="?dashboard=bigGoals"
+            aria-current={currentDashboard === "bigGoals" ? "page" : "none"}
+            class={currentDashboard === "bigGoals" ? "outline" : ""}
+            onclick={(e) => changeDashboard("bigGoals")}
+          >
+            Big Goals
+          </a>
+        </li>
+        <li>
+          <a
+            draggable="false"
+            href="?dashboard=leaderboards"
             aria-current={currentDashboard === "leaderboards" ? "page" : "none"}
             class={currentDashboard === "leaderboards" ? "outline" : ""}
-            onclick={(e) => changeDashboard("leaderboards")}>Leaderboards</a>
+            onclick={(e) => changeDashboard("leaderboards")}
+          >
+            Leaderboards
+          </a>
         </li>
-
-      
       </section>
     </ul>
   </section>
- 
+
   <section
     aria-label="Options"
     id="portal-header-buttons"
@@ -92,8 +129,7 @@
   >
     <small>Options</small>
     <ul>
-      <li>
-      </li>
+      <li></li>
     </ul>
   </section>
 </nav>
@@ -110,7 +146,7 @@
     }
   }
   .li-link {
-margin-bottom: 0.01rem !important;
+    margin-bottom: 0.01rem !important;
   }
   section[aria-label="Links"] {
     margin-top: auto;
@@ -121,7 +157,7 @@ margin-bottom: 0.01rem !important;
     height: 100%;
     overflow-y: auto;
     box-sizing: border-box;
-     display: flex; 
+    display: flex;
     justify-content: flex-start;
     flex-direction: column;
     align-items: stretch;
@@ -132,6 +168,7 @@ margin-bottom: 0.01rem !important;
       border-color background-color 0.2s ease,
       color 0.2s ease;
     border: 1px solid transparent;
+    user-select: none;
   }
 
   nav a:hover {

@@ -13,7 +13,7 @@ const continent = browser ? getContinent() : null;
   console.log("Selected region:", continent);
 
   const url = dev
-    ? "http://192.168.0.19:3068"
+    ? "http://localhost:3068"
     :  "https://test-api.blxm.me"
     
   export const socket = io(url, {
