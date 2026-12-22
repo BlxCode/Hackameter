@@ -28,7 +28,6 @@
   "dependencies": {
     "@lucide/svelte": "^1.95.0",
     "@rusticstack/pico-reforged": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1",
     "apexcharts": "^8.10.1",
     "botid": "^1.5.17",
     "dotenv": "^18.0.10",
