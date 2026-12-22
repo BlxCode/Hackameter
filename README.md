@@ -5,11 +5,12 @@ HackaMeter is a HackaTime extension which mainly focuses on extra stats, more in
 ## Features:
 - [x] Simple Overview
 - [x] Big Goals [issue](https://github.com/BlxCode/Hackameter/issues/1)
-- [-] Leaderboard [issue](https://github.com/BlxCode/Hackameter/issues/2)
-- [ ] XP System [issue](https://github.com/BlxCode/Hackameter/issues/3)
+- [x] Leaderboard [issue](https://github.com/BlxCode/Hackameter/issues/2)
+- [x] XP System [issue](https://github.com/BlxCode/Hackameter/issues/3)
+- [ ] Daily Chest [issue](https://github.com/BlxCode/Hackameter/issues/5)
 - [ ] Daily Quests [issue](https://github.com/BlxCode/Hackameter/issues/4)
 - [ ] Settings Page
-- [ ] Achievements (Badges)
+- [x] Achievements (Badges)
 - [ ] Char customization shop
 - [ ] Pets
 - [ ] Friends
