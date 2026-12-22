@@ -32,7 +32,6 @@ return { eligible: true, prize: "points", amount: 2 };
 }
 
  export function claimDailySpin(userId,prize,prizeAmount = 1) {
-  if (getDailySpinData(userId)) {
     hackaMeterData[userId]["dailySpinLastClaimed"] = Date.now();
     if(prize == "points") {
       hackaMeterData[userId]["points"] += prizeAmount;
@@ -48,7 +47,5 @@ return { eligible: true, prize: "points", amount: 2 };
         
     }
     return true;
-  } else {
-    return false;
-  }
+ 
 }

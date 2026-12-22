@@ -306,7 +306,7 @@ socket.on("request_leaderboard_data", (data) => {
   socket.on("getPointsOfUser", (userName) => {
     let userIdToFetch;
     for (const [id, userData] of Object.entries(hackaMeterData)) {
-      if (userData.userName.toLowerCase() === userName.toLowerCase()) {
+      if (userData.username.toLowerCase() === userName.toLowerCase()) {
         userIdToFetch = id;
         break;
       }
@@ -320,7 +320,7 @@ socket.on("request_leaderboard_data", (data) => {
       return;
     }
     const points = hackaMeterData[userIdToFetch]?.points ?? 0;
-    socket.emit("pointsOfUser", { userId: userIdToFetch, points: points });
+    socket.emit("pointsOfUser", {userName:userName, userId: userIdToFetch, points: points });
   });
   socket.on("getLeaderboards", (data) => {
     const leaderboards = doStuffAbtLbRequests();
