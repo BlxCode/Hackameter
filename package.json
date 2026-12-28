@@ -30,7 +30,7 @@
   "dependencies": {
     "@lucide/svelte": "^1.96.0",
     "@rusticstack/pico-reforged": "^2.0.1",
-    "apexcharts": "^8.10.1",
+    "apexcharts": "^8.10.2",
     "botid": "^1.5.17",
     "dotenv": "^18.0.10",
     "socket.io": "^4.8.4",

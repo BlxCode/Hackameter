@@ -1,7 +1,7 @@
 <script>
   import "../layout.css";
   import "../pico.fluid.css"
-  import STONKS from "#lib/assets/stonks.png";
+  import STONKS from "#lib/assets/STONKS.png";
   let { children } = $props();
 </script>
 
