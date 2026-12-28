@@ -29,7 +29,7 @@ backend/tokens.json
 .flaskenv*
 !.env.project
 !.env.vault
-
+.vitest
 hkmData.json
 deploy.sh
 

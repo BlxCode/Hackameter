@@ -1,6 +1,7 @@
 
 <script>
   import { hackatimeData } from "./main.svelte";
+  import CirclesSmall from "@lucide/svelte/icons/circles-small";
   let { menuClicked = $bindable(false) } = $props();
   let xpAmt = $state()
 if (hackatimeData.customData && hackatimeData.customData.points) {
@@ -14,8 +15,8 @@ if (hackatimeData.customData && hackatimeData.customData.points) {
 <button onclick = {() => { menuClicked = !menuClicked; }}  id="menu" class="secondary" style="margin:0.5rem; display:none;">Menu</button>
     <h1 style="margin-top:auto;margin-bottom:auto;">HackaMeter</h1>
   <div style=" position: absolute; right: 1rem; display: flex; gap: 0.5rem;" id="portal-header-buttons">
-  <button style="cursor:default;">
-   {xpAmt} Points
+  <button style="cursor:default;" data-tooltip="HackaMeter Points" data-placement="left" class="secondary">
+ <CirclesSmall/> {xpAmt} 
   </button>
   </div>
 </div>

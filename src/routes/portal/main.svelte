@@ -17,7 +17,7 @@
   import Projects from "./projects.svelte";
   import DailyQuests from "./dailyQuests.svelte";
   import DailySpin from "./dailySpin.svelte";
-  
+  import DailySpinRewardsPopup from "./dailySpinRewardsPopup.svelte";
 
   export const authenticated = $state({ value: false });
   export const hackatimeData = $state({
@@ -129,6 +129,7 @@
 export const popupCurrentlyShown = $state({ data: false });
 const Popups = {
     newBigGoals: NewBigGoals,
+    dailySpinRewards: DailySpinRewardsPopup,
   };
   export const dashboardCurrentlyShown = $state({ data: "overview" });
   let currentDashboard = $state("overview");

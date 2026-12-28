@@ -1,4 +1,9 @@
 # HackaMeter
+[![Vibe score](https://isvibecoded.com/api/badge?repo=BlxCode/Hackameter)](https://isvibecoded.com/BlxCode/Hackameter) 
+[![Work time](https://hackatime.hackclub.com/api/v1/badge/U0B8HUNL4UT/repo/BlxCode/Prizculator)](https://hackatime-badge.hackclub.com)
+[![Server Status](https://img.shields.io/website-up-down-green-red/http/test-api.blxm.me.svg)](http://shields.io/)
+[![GitLab last commit](https://badgen.net/github/last-commit/BlxCode/HackaMeter/)](https://github.com/BlxCode/HackaMeter/-/commits)
+
 HackaMeter is a HackaTime extension which mainly focuses on extra stats, more info, and optional journaling. This is going to be THE custom HackaTime dashboard.
 
 > **WARNING!** HACKAMETER IS NOT COMPLETE!!!!!
@@ -33,7 +38,7 @@ No docker required
 git clone https://github.com/BlxCode/Hackameter.git
 ```
 
-### step 2: enter the ~~matrix~~ folder
+### step 2: enter the folder
 ``` bash
 cd Hackameter
 ```
@@ -43,9 +48,9 @@ cd Hackameter
 npm install
 ```
 > ### Important info regarding package.json in ```backend``` folder
-> That package.json is **ONLY** intended for use **IF** you are intending to host the backend by itself. If you **DO NOT** own the **OFFICIAL HACKAMETER SERVERS** which is anyone not @blxcode (@blxm) then **PLEASE IGNORE** that package.json.
+> That package.json is **ONLY** intended for use **IF** you are intending to host the backend by itself. IF you **DO NOT** intend to **ONLY** host the backend (example: hosting both frontend and backend), then **PLEASE IGNORE** that package.json, the one inside the ``backend`` folder.
 
-> ### Important backend files not in source
+> ### Important backend files not in the source code
 > Wait! before you continue, there are lots of backend files not in source. Make sure you make them in the ```backend``` folder **BEFORE** you run ```
 npm run dev```
 The files are:

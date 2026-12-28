@@ -7,6 +7,7 @@
     "frontend": "node -r dotenv/config ./node_modules/.bin/vite dev --host",
     "backend": "cd backend &&node index.js",
     "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "test": "vitest",
     "build": "node -r dotenv/config ./node_modules/.bin/vite build",
     "preview": "node -r dotenv/config ./node_modules/.bin/vite preview",
     "prepare": "svelte-kit sync || echo ''"
@@ -19,14 +20,15 @@
     "concurrently": "^10.1.0",
     "svelte": "^5.63.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "imports": {
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*"
   },
   "dependencies": {
-    "@lucide/svelte": "^1.95.0",
+    "@lucide/svelte": "^1.96.0",
     "@rusticstack/pico-reforged": "^2.0.1",
     "apexcharts": "^8.10.1",
     "botid": "^1.5.17",
