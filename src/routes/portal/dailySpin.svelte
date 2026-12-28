@@ -2,6 +2,7 @@
   import { hackatimeData } from "./main.svelte";
   import { socket } from "./initiateSocket.svelte";
   import ChestImage from "#lib/assets/chest.png";
+    let { changePopup, currentPopup } = $props();
   const timeSinceLastClaim = $derived(Date.now() - hackatimeData["customData"].dailySpinLastClaimed || 0);
   let isEligible = $derived(timeSinceLastClaim >= 16 * 60 * 60 * 1000);
 let isDarkMode = $state(
@@ -16,6 +17,7 @@ let isDarkMode = $state(
         isEligible = false;
         hackatimeData.dailySpinClaimed = true;
         hackatimeData.dailySpinReward = data.prize;
+        changePopup("dailySpinReward", { reward: data.prize });
       } else {
         hackatimeData.dailySpinClaimed = false;
         hackatimeData.dailySpinReward = null;
