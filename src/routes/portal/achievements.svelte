@@ -13,6 +13,7 @@
       icon: allIcons.trophy,
     },
   };
+  console.log(hackatimeData);
 </script>
 <h2 style="margin-top:2rem;">Achievements</h2>
   <p>Here are the achievements you have unlocked so far:</p>

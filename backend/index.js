@@ -80,7 +80,6 @@ server.on("connection", (socket) => {
   let loginToken = null;
   let userId = null;
   let slackId = null;
-  let wakatimeApiKey = null;
   socket.emit("alert", "Welcome to the HackaMeter!");
   console.log("a user connected", socket.id);
   console.log("ip:", socket.handshake.address);
@@ -163,25 +162,8 @@ server.on("connection", (socket) => {
 
       initHackaMeterDataForUser(userId, email);
 
-      const keyResponse = await fetch(
-        "https://hackatime.hackclub.com/api/v1/authenticated/api_keys",
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
-      const keyData = await keyResponse.json();
-      wakatimeApiKey = keyData?.token;
+     
 
-      if (!wakatimeApiKey) {
-        console.error("No WakaTime API keys found for the user.");
-        socket.emit("auth_response", {
-          error: "No WakaTime API keys found for the user.",
-          success: false,
-        });
-        return;
-      }
 
       console.log("Successfully authenticated user:", userId);
       socket.emit("auth_response", {
@@ -196,7 +178,7 @@ server.on("connection", (socket) => {
     }
   });
   socket.on("api_request", (msg) => {
-    if (!accessToken || !userId || !wakatimeApiKey) {
+    if (!accessToken || !userId ) {
       console.error("No access token available for API request.");
       socket.emit("api_response", {
         error: "No access token available",
@@ -209,7 +191,7 @@ server.on("connection", (socket) => {
         userId: userId,
         accessToken: accessToken,
         slackId: slackId,
-        wakatimeApiKey: wakatimeApiKey,
+     
       };
       apisFetchedLastHalfMinute[userId] ??= {};
       apisFetchedLastHalfMinute[userId][msg.apiName] ??= null;
@@ -227,7 +209,7 @@ server.on("connection", (socket) => {
           .then((result) => {
             if (result) {
               if (result.status === "success") {
-                apisFetchedLastHalfMinute[userId][msg.apiName] = {
+                apisFetchedLastHalfMinute[userId][String(msg.apiName)] = {
                   apiFetchedAt: Date.now(),
                   data: result.data,
                 };

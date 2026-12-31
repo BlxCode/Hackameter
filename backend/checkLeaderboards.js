@@ -87,22 +87,16 @@ for (const entry of allHoursValues.slice(0, 10)) {
 
 leaderboards.hours = newHoursLeaderboard;
 
-console.log("SORTED:", Object.entries(leaderboards.hours));
 let rank = 1;
 for(const data of Object.values(leaderboards.hours)) {
 data.rank = rank++;
 }
 
-    console.log("leaderboards.hours updated:", leaderboards.hours);
-    console.log(
+ 
       Object.entries(leaderboards.hours)
         .sort((a, b) => { return b[1].value - a[1].value; })
-        .slice(0, 10),
-    );
-    console.log(Object.entries(leaderboards.hours)[0][1].value);
-    console.log(Object.entries(leaderboards.hours)[1][1].value);
-    console.log(Object.entries(leaderboards.points)[0][1].value);
-    console.log(Object.entries(leaderboards.points)[1][1].value);
+        .slice(0, 10)
+    
   }
 }
 setTimeout(() => {

@@ -1,12 +1,11 @@
 <script>
-  import { hackatimeData, apiRequest, authenticated } from "./main.svelte";
-  import { socket } from "./initiateSocket.svelte";
-  import { browser } from "$app/env";
+  import { hackatimeData } from "./main.svelte";
+
   const userName = $state({ data: "Username Not Found" });
   let { changeDashboard, currentDashboard } = $props();
 
   let imageSrc = $state(
-    "https://www.blxm.me/_app/immutable/assets/kakaReder.Dh_f2OKQ.png",
+    "https://placehold.co/600x600?text=?",
   );
   $effect(() => {
     if (hackatimeData.simpleData.userName) {
@@ -35,6 +34,7 @@
       {userName.data}
     </h3>
   </section>
+  <span id="portal-sidebar-links">
   <section aria-label="Stats">
     <small>Stats</small>
     <ul>
@@ -129,22 +129,30 @@
   >
     <small>Options</small>
     <ul>
-      <li></li>
+      <li>
+          <a
+            draggable="false"
+            href="?dashboard=settings"
+            aria-current={currentDashboard === "settings" ? "page" : "none"}
+            class={currentDashboard === "settings" ? "outline" : ""}
+            onclick={(e) => changeDashboard("settings")}
+          >
+            Settings
+          </a></li>
     </ul>
   </section>
+  </span>
 </nav>
 
 <style>
-  @media (width <= 1000px) {
-    #portal-header-buttons {
-      display: block !important;
-    }
+  #portal-sidebar-links {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content:space-between !important;
+    gap: 1rem !important;
+    height: calc(100% - 6rem) !important;
   }
-  @media (width > 1000px) {
-    #portal-header-buttons {
-      display: none !important;
-    }
-  }
+  
   .li-link {
     margin-bottom: 0.01rem !important;
   }

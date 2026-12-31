@@ -1,8 +1,10 @@
 
 @import "@rusticstack/pico-reforged";
+@import "@rusticstack/pico-reforged/extras/alert";
+@import "@rusticstack/pico-reforged/extras/badge";
 @pico {
   theme: blue;
-  extras: badge;
+  extras: badge alert;
 }
 article:hover {
   border-color: var(--pico-primary-border) !important;

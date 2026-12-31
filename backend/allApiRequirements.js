@@ -14,30 +14,18 @@ const twentyOneDaysAgoString = twentyOneDaysAgo.toISOString().split("T")[0];
 const apiUrls = {
   dashboard: [
     "api/v1/users/{USER_ID}/stats?start_date=&end_date=&limit=1&features=&boundary_aware=true&total_seconds=false&no_ai_coding=false&test_param=false",
-    "api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}",
+   
     "api/v1/authenticated/streak",
-    "api/hackatime/v1/users/current/stats/last_7_days?api_key={YOUR_SECRET_TOKEN}",
-    "api/hackatime/v1/users/{USER_ID}/statusbar/today?api_key={YOUR_SECRET_TOKEN}",
-    "api/summary?start=&end=&user_id={USER_ID}",
+        "api/v1/users/{USER_ID}/stats?start_date=&end_date=&limit=1&filter_by_project=&filter_by_category=&boundary_aware=true&total_seconds=false&no_ai_coding=false&test_param=false",
+    "api/v1/authenticated/hours?start_date={TODAY}",
     "api/v1/authenticated/hours?start_date={fourteenDaysAgoString}&end_date={sevenDaysAgoString}",
     "api/v1/authenticated/hours?start_date={twentyOneDaysAgoString}&end_date={fourteenDaysAgoString}",
     "api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}",
+    "api/v1/users/{USER_ID}/stats?start_date={sevenDaysAgoString}&end_date={TODAY}&total_seconds=false&no_ai_coding=false&test_param=false&features=projects",
   ],
   aboutUser: ["api/v1/authenticated/me"],
 };
-const stupidOutlierLists = {
-  "api/v1/authenticated/me": { authorization: "Bearer {YOUR_SECRET_TOKEN}" },
-  "api/v1/authenticated/streak": {
-    authorization: "Bearer {YOUR_SECRET_TOKEN}",
-  },
-  "api/v1/authenticated/hours?start_date={fourteenDaysAgoString}&end_date={sevenDaysAgoString}":
-    { authorization: "Bearer {YOUR_SECRET_TOKEN}" },
-  "api/v1/authenticated/hours?start_date={twentyOneDaysAgoString}&end_date={fourteenDaysAgoString}":
-    { authorization: "Bearer {YOUR_SECRET_TOKEN}" },
-  "api/v1/users/{USER_ID}/projects/details?since=2010-09-01&until={TODAY}": {
-    authorization: "Bearer {YOUR_SECRET_TOKEN}",
-  },
-};
+
 export async function getApis(clientInfo, apiName) {
   if (
     clientInfo.userId &&
@@ -48,25 +36,16 @@ export async function getApis(clientInfo, apiName) {
       async function fetchApiData(apiUrl) {
         const realApiUrl = apiUrl
           .replace("{USER_ID}", clientInfo.userId)
-          .replace("{WAKATIME_API_KEY}", clientInfo.wakatimeApiKey)
+     
           .replace("{YOUR_SECRET_TOKEN}", clientInfo.accessToken)
           .replace("{USER_ID}", clientInfo.userId)
           .replace("{fourteenDaysAgoString}", fourteenDaysAgoString)
           .replace("{sevenDaysAgoString}", sevenDaysAgoString)
           .replace("{twentyOneDaysAgoString}", twentyOneDaysAgoString)
           .replace("{TODAY}", todayString);
-        let authorizationHeader = `Bearer ${clientInfo.wakatimeApiKey}`;
+        let authorizationHeader = `Bearer ${clientInfo.accessToken}`;
 
-        if (stupidOutlierLists[apiUrl]) {
-          if (stupidOutlierLists[apiUrl].authorization) {
-            authorizationHeader = stupidOutlierLists[
-              apiUrl
-            ].authorization.replace(
-              "{YOUR_SECRET_TOKEN}",
-              clientInfo.accessToken,
-            );
-          }
-        }
+       
         return fetch("https://hackatime.hackclub.com/" + realApiUrl, {
           headers: {
             Authorization: authorizationHeader,
@@ -316,18 +295,18 @@ export async function getApis(clientInfo, apiName) {
         // last 7 day horus
         hackaMeterData[clientInfo.userId].last7DaysHours =
           apiDataFetched[
-            "api/hackatime/v1/users/current/stats/last_7_days?api_key={YOUR_SECRET_TOKEN}"
+            "api/v1/users/{USER_ID}/stats?start_date={sevenDaysAgoString}&end_date={TODAY}&total_seconds=false&no_ai_coding=false&test_param=false&features=projects"
           ].data.total_seconds / 3600;
         // get username
 
-        hackaMeterData[clientInfo.userId].username =
-          apiDataFetched[
-            "api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"
-          ].data.display_name;
-        hackaMeterData[clientInfo.userId].photo =
-          apiDataFetched[
-            "api/hackatime/v1/users/{USER_ID}?api_key={WAKATIME_API_KEY}"
-          ].data.photo;
+     if( hackaMeterData[clientInfo.userId].username === undefined || hackaMeterData[clientInfo.userId].username === null || hackaMeterData[clientInfo.userId].username === "") {
+        hackaMeterData[clientInfo.userId].username = "Guest";
+     }
+
+if ( hackaMeterData[clientInfo.userId].photo === undefined || hackaMeterData[clientInfo.userId].photo === null || hackaMeterData[clientInfo.userId].photo === "") {
+        hackaMeterData[clientInfo.userId].photo = "https://placehold.co/600x600?text=?";
+      }
+
         hackaMeterData[clientInfo.userId].currentStreak =
           apiDataFetched["api/v1/authenticated/streak"].streak_days;
 
@@ -355,6 +334,7 @@ let isDarkMode = false;
         }
         apiDataFetched["streakColor"] = streakColor;
         apiDataFetched["streakBorderColor"] = streakBorderColor;
+        hackaMeterData[clientInfo.userId].username = apiDataFetched["api/v1/users/{USER_ID}/stats?start_date=&end_date=&limit=1&features=&boundary_aware=true&total_seconds=false&no_ai_coding=false&test_param=false"].data.username;
       } else if (apiName == "aboutUser") {
         hackaMeterData[clientInfo.userId].email =
           apiDataFetched["api/v1/authenticated/me"].emails[0];
